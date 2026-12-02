@@ -1,0 +1,3242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1 对 1 绳缚私教 · 导师分析控制台</title>
+    <link rel="icon" href="image/favicon.ico" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+    <style>
+      :root {
+        --primary: #8b5cf6;
+        --primary-dark: #7c3aed;
+        --secondary: #f8fafc;
+        --text: #334155;
+        --text-dark: #0f172a;
+        --border: #e2e8f0;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --success: #10b981;
+        --rigger-color: #6366f1;
+        --bunny-color: #ec4899;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Noto Sans SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+
+      body {
+        background: #f1f5f9;
+        color: var(--text-dark);
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      /* 口令验证遮罩 */
+      .admin-auth-overlay {
+        position: fixed;
+        inset: 0;
+        background: #0f172a;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 20000;
+        padding: 16px;
+      }
+
+      .admin-auth-card {
+        background: #ffffff;
+        padding: 36px 28px;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        text-align: center;
+        max-width: 400px;
+        width: 100%;
+      }
+
+      .admin-auth-card h2 {
+        color: var(--primary-dark);
+        margin-bottom: 8px;
+        font-size: 1.35rem;
+      }
+
+      .admin-auth-card p {
+        color: #64748b;
+        font-size: 0.88rem;
+        margin-bottom: 20px;
+      }
+
+      .admin-auth-card input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 14px;
+        font-size: 1rem;
+        text-align: center;
+        outline: none;
+      }
+
+      .admin-auth-card input:focus {
+        border-color: var(--primary);
+      }
+
+      /* 主容器 */
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+
+      .header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        padding: 24px 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .header p {
+        font-size: 0.88rem;
+        opacity: 0.92;
+        margin-top: 2px;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.28);
+      }
+
+      /* 顶部 Tabs */
+      .nav-tabs {
+        display: flex;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        padding: 0 20px;
+        gap: 8px;
+        overflow-x: auto;
+      }
+
+      .nav-tab {
+        padding: 14px 18px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        transition: all 0.2s;
+        background: none;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+      }
+
+      .nav-tab:hover {
+        color: var(--primary);
+      }
+
+      .nav-tab.active {
+        color: var(--primary-dark);
+        border-bottom-color: var(--primary);
+        background: #ffffff;
+      }
+
+      .tab-panel {
+        padding: 24px;
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* KPI 概览条 */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .kpi-card {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .kpi-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+      }
+
+      .kpi-purple .kpi-icon {
+        background: #ede9fe;
+        color: var(--primary-dark);
+      }
+
+      .kpi-amber .kpi-icon {
+        background: #fef3c7;
+        color: #d97706;
+      }
+
+      .kpi-rose .kpi-icon {
+        background: #ffe4e6;
+        color: #e11d48;
+      }
+
+      .kpi-blue .kpi-icon {
+        background: #dbeafe;
+        color: #2563eb;
+      }
+
+      .kpi-num {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.2;
+      }
+
+      .kpi-label {
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 2px;
+      }
+
+      /* 工具栏 */
+      .toolbar {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .toolbar-left {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        flex: 1;
+      }
+
+      .toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .search-input,
+      .filter-select {
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        background: #ffffff;
+        color: #1e293b;
+        outline: none;
+      }
+
+      .search-input {
+        min-width: 220px;
+        flex: 1;
+        max-width: 320px;
+      }
+
+      .search-input:focus,
+      .filter-select:focus {
+        border-color: var(--primary);
+      }
+
+      /* 批量操作栏 */
+      .batch-bar {
+        display: none;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        border-radius: 10px;
+        padding: 10px 16px;
+        margin-bottom: 18px;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .batch-bar.active {
+        display: flex;
+      }
+
+      .batch-bar-info {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #9f1239;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .batch-bar-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* 学员卡片网格 */
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .student-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.22s ease;
+        border-left: 5px solid var(--primary);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        position: relative;
+      }
+
+      .student-card.role-rigger {
+        border-left-color: var(--rigger-color);
+      }
+
+      .student-card.role-bunny {
+        border-left-color: var(--bunny-color);
+      }
+
+      .student-card.role-switch {
+        border-left-color: var(--primary);
+      }
+
+      .student-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(139, 92, 246, 0.14);
+      }
+
+      .student-card.batch-selected {
+        border-color: #ef4444;
+        background: #fff5f5;
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+      }
+
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-name-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .card-batch-checkbox {
+        width: 17px;
+        height: 17px;
+        accent-color: #ef4444;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .card-name {
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: #0f172a;
+        word-break: break-word;
+      }
+
+      .card-top-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .card-time {
+        font-size: 0.76rem;
+        color: #94a3b8;
+        white-space: nowrap;
+      }
+
+      .card-delete-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: #f8fafc;
+        color: #94a3b8;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        transition: all 0.2s;
+      }
+
+      .card-delete-btn:hover {
+        background: #fee2e2;
+        color: #dc2626;
+        border-color: #fecaca;
+      }
+
+      .card-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 9px;
+        border-radius: 14px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      .pill-indigo {
+        background: #e0e7ff;
+        color: #4338ca;
+      }
+
+      .pill-pink {
+        background: #fce7f3;
+        color: #be185d;
+      }
+
+      .pill-purple {
+        background: #ede9fe;
+        color: #6d28d9;
+      }
+
+      .pill-green {
+        background: #dcfce7;
+        color: #15803d;
+      }
+
+      .pill-amber {
+        background: #fef3c7;
+        color: #b45309;
+      }
+
+      .pill-rose {
+        background: #ffe4e6;
+        color: #be123c;
+      }
+
+      .pill-gray {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      .pill-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .card-problem {
+        font-size: 0.84rem;
+        color: #475569;
+        background: #f8fafc;
+        padding: 8px 10px;
+        border-radius: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.45;
+      }
+
+      .card-comfort-hint {
+        font-size: 0.78rem;
+        color: #047857;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        padding: 5px 9px;
+        border-radius: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
+        color: #64748b;
+        padding-top: 6px;
+        border-top: 1px dashed #e2e8f0;
+      }
+
+      /* 分页 */
+      .pagination-bar {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .page-btn {
+        padding: 6px 13px;
+        border: 1px solid var(--border);
+        background: #fff;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.86rem;
+      }
+
+      .page-btn.active {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+
+      .page-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* 弹窗 */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 15000;
+        padding: 16px;
+      }
+
+      .modal-container {
+        background: #ffffff;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 960px;
+        max-height: 92vh;
+        overflow-y: auto;
+        position: relative;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+        padding: 24px;
+      }
+
+      .modal-close-sticky {
+      position: sticky;
+      top: 0;
+      height: 0;
+      display: flex;
+      justify-content: flex-end;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .modal-close-btn {
+      pointer-events: auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      transition: all 0.2s;
+    }
+
+      .modal-close-btn:hover {
+        background: #ef4444;
+        color: #fff;
+        border-color: #ef4444;
+      }
+
+      /* 诊断卡片与详情块 */
+      .section-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+      }
+
+      .section-box-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .alert-item {
+        border-radius: 10px;
+        padding: 11px 14px;
+        margin-bottom: 10px;
+        font-size: 0.88rem;
+        line-height: 1.6;
+        border: 1px solid;
+        border-left-width: 5px;
+      }
+
+      .alert-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .alert-care {
+        background: #fff1f2;
+        border-color: #fecdd3;
+        border-left-color: #e11d48;
+        color: #881337;
+      }
+
+      .alert-tune {
+        background: #fffbeb;
+        border-color: #fde68a;
+        border-left-color: #f59e0b;
+        color: #78350f;
+      }
+
+      .alert-info {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        border-left-color: #3b82f6;
+        color: #1e3a8a;
+      }
+
+      .alert-ok {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        border-left-color: #10b981;
+        color: #14532d;
+      }
+
+      .alert-title {
+        font-weight: 700;
+        margin-bottom: 3px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* 备课重点信息卡 */
+      .lesson-plan-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        background: #f8fafc;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        font-size: 0.86rem;
+        line-height: 1.6;
+      }
+
+      .anchor-box {
+        background: #faf5ff;
+        border: 1px dashed #c4b5fd;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+        color: #4c1d95;
+        line-height: 1.55;
+        margin-top: 12px;
+      }
+
+      /* 对比表 */
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+        margin-top: 8px;
+      }
+
+      .compare-table th,
+      .compare-table td {
+        border: 1px solid #e2e8f0;
+        padding: 9px 11px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .compare-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 700;
+      }
+
+      .row-diff {
+        background: #fffbeb;
+      }
+
+      /* 三栏弹性磨合指南 */
+      .guide-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .guide-col {
+        border-radius: 10px;
+        padding: 12px 14px;
+        border: 1px solid;
+        font-size: 0.84rem;
+        line-height: 1.6;
+      }
+
+      .guide-col h4 {
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .guide-col ul {
+        padding-left: 16px;
+      }
+
+      .guide-col li {
+        margin-bottom: 5px;
+      }
+
+      .guide-boundary {
+        background: #fff1f2;
+        border-color: #fecdd3;
+        color: #881337;
+      }
+
+      .guide-adjust {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #78350f;
+      }
+
+      .guide-enjoy {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #14532d;
+      }
+
+      /* 候选模特推荐条 */
+      .candidate-pool {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 18px;
+        display: none;
+      }
+
+      .candidate-pool-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 8px;
+      }
+
+      .candidate-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .candidate-chip {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 0.82rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+      }
+
+      .candidate-chip:hover {
+        border-color: var(--primary);
+        background: #f5f3ff;
+      }
+
+      .candidate-chip.selected-model {
+        border-color: var(--bunny-color);
+        background: #fdf2f8;
+      }
+
+      /* 话术盒子 & 导师笔记表单 */
+      .script-preview {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 0.86rem;
+        color: #334155;
+        white-space: pre-wrap;
+        line-height: 1.65;
+        margin-bottom: 10px;
+      }
+
+      .mentor-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .form-field.full-span {
+        grid-column: 1 / -1;
+      }
+
+      .form-field label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 5px;
+      }
+
+      .form-field select,
+      .form-field input,
+      .form-field textarea {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        outline: none;
+        background: #fff;
+      }
+
+      .form-field textarea {
+        min-height: 84px;
+        resize: vertical;
+      }
+
+      .calibration-box {
+        background: #ffffff;
+        border: 1px solid #ddd6fe;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+      }
+
+      .calibration-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #5b21b6;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .comfort-input {
+        border-color: #6ee7b7 !important;
+        background: #f0fdf4 !important;
+      }
+
+      .quick-tag-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .quick-tag-chip {
+        font-size: 0.76rem;
+        padding: 3px 9px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        cursor: pointer;
+      }
+
+      .quick-tag-chip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: #f5f3ff;
+      }
+
+      /* 原始明细网格 */
+      .kv-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .kv-item {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.86rem;
+      }
+
+      .kv-q {
+        color: #64748b;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+
+      .kv-a {
+        color: #0f172a;
+        font-weight: 500;
+        word-break: break-word;
+      }
+
+      /* 按钮 */
+      .btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.82rem;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: #fff;
+      }
+
+      .btn-success {
+        background: #10b981;
+        color: #fff;
+      }
+
+      .btn-danger {
+        background: #ef4444;
+        color: #fff;
+      }
+
+      .btn-outline {
+        background: #fff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+      }
+
+      .btn-outline.active-mode {
+        background: #fff1f2;
+        color: #dc2626;
+        border-color: #fca5a5;
+      }
+
+      .btn:hover:not(:disabled) {
+        opacity: 0.92;
+        transform: translateY(-1px);
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      /* 双人配对分析台 */
+      /* 双人配对分析台 */
+    .pairing-selectors {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+      gap: 16px;
+      align-items: end;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .pairing-select-box {
+      min-width: 0;
+    }
+
+    .pairing-select-box label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .pairing-select-box select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      text-overflow: ellipsis;
+    }
+
+    .pairing-vs {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ede9fe;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+      /* 统计图表条 */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .bar-row {
+        margin-bottom: 10px;
+      }
+
+      .bar-label-line {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.84rem;
+        margin-bottom: 4px;
+        color: #334155;
+        font-weight: 500;
+      }
+
+      .bar-track {
+        height: 10px;
+        background: #f1f5f9;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary) 0%, #6366f1 100%);
+        border-radius: 6px;
+        transition: width 0.4s ease;
+      }
+
+      .toast-tip {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.92);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        z-index: 30000;
+        display: none;
+      }
+
+      details summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: #475569;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      details summary::-webkit-details-marker {
+        display: none;
+      }
+
+      @media (max-width: 900px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .guide-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .pairing-selectors {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+
+        .pairing-vs {
+          margin: 0 auto;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 10px;
+        }
+
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .mentor-form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .modal-container {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- 🔑 管理员口令锁 -->
+    <div class="admin-auth-overlay" id="authOverlay">
+      <div class="admin-auth-card">
+        <i class="fas fa-user-shield" style="font-size: 2.6rem; color: var(--primary); margin-bottom: 14px;"></i>
+        <h2>1 对 1 导师分析控制台</h2>
+        <p>请输入管理员口令（与 x98k 后台口令通用）以读取学员课前评估数据</p>
+        <input type="password" id="authPassword" placeholder="输入管理员口令" />
+        <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;" id="authBtn" onclick="verifyAdminPass()">
+          进入分析后台
+        </button>
+      </div>
+    </div>
+
+    <!-- 🖥️ 主界面 -->
+    <div class="container">
+      <div class="header">
+        <div>
+          <h1>1 对 1 绳缚私教 · 导师分析控制台</h1>
+          <p>因人而异的弹性体位调整 · 潜台词与情绪关怀 · 双人配合关照与话术 · 实测舒适区档案</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-header" onclick="loadDataFromSupabase()">
+            <i class="fas fa-sync-alt"></i> 刷新数据
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('tabStudents', this)">
+          <i class="fas fa-users"></i> 学员档案与关怀诊断
+        </button>
+        <button class="nav-tab" onclick="switchTab('tabPairing', this)">
+          <i class="fas fa-people-arrows"></i> 双人配对磨合台（学员 × 模特）
+        </button>
+        <button class="nav-tab" onclick="switchTab('tabStats', this)">
+          <i class="fas fa-chart-bar"></i> 生源洞察与转化归因
+        </button>
+      </div>
+
+      <!-- ==================== Tab 1: 学员档案与关怀诊断 ==================== -->
+      <div class="tab-panel active" id="tabStudents">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索称呼、核心问题、舒适区、标签或笔记..." oninput="applyFilters()" />
+            <select class="filter-select" id="filterRole" onchange="applyFilters()">
+              <option value="">全部角色</option>
+              <option value="rigger">只学缚手 (Rigger)</option>
+              <option value="bunny">只学被缚/模特 (Bunny)</option>
+              <option value="switch">双向 (Switch)</option>
+            </select>
+            <select class="filter-select" id="filterStatus" onchange="applyFilters()">
+              <option value="">全部跟进状态</option>
+              <option value="待沟通">待沟通</option>
+              <option value="已沟通待排课">已沟通待排课</option>
+              <option value="已排课">已排课</option>
+              <option value="已完结">已完结</option>
+              <option value="暂缓">暂缓</option>
+            </select>
+            <select class="filter-select" id="filterAlert" onchange="applyFilters()">
+              <option value="">全部筛查结果</option>
+              <option value="has_warnings">仅看需重点照护与磨合</option>
+              <option value="has_injury">仅看有旧伤/病史</option>
+              <option value="no_partner">仅看无搭档缚手/双向</option>
+              <option value="risk_high">仅看重点照护标记</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <span id="resultCountLabel" style="font-size: 0.85rem; color: #64748b; font-weight: 600;">0 条记录</span>
+            <button class="btn btn-outline btn-sm" id="batchToggleBtn" onclick="toggleBatchMode()">
+              <i class="fas fa-tasks"></i> 批量管理
+            </button>
+          </div>
+        </div>
+
+        <!-- 批量清理工具条 -->
+        <div class="batch-bar" id="batchBar">
+          <div class="batch-bar-info">
+            <i class="fas fa-check-square"></i>
+            <span>批量清理模式：已勾选 <strong id="selectedCountNum">0</strong> 条档案（点击卡片即可勾选/取消）</span>
+          </div>
+          <div class="batch-bar-actions">
+            <button class="btn btn-outline btn-sm" onclick="selectAllCurrentPage()">全选本页</button>
+            <button class="btn btn-outline btn-sm" onclick="clearBatchSelection()">清空勾选</button>
+            <button class="btn btn-danger btn-sm" id="batchDeleteBtn" onclick="batchDeleteSelected()">
+              <i class="fas fa-trash-alt"></i> 批量删除所选
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="toggleBatchMode()">退出批量</button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+        <div class="pagination-bar" id="paginationBar"></div>
+      </div>
+
+      <!-- ==================== Tab 2: 双人配对磨合台 ==================== -->
+      <div class="tab-panel" id="tabPairing">
+        <div class="alert-item alert-info" style="margin-bottom: 16px;">
+          <div class="alert-title"><i class="fas fa-heart"></i> 磨合与共情说明</div>
+          <div>每个人的柔韧度、耐受力和节奏都是独特的，很少有天生 100% 严丝合缝的搭档。选择左侧【施绳方】后，下方会列出库内【被缚方/模特】的契合参考排序，帮你快速找到两人的<strong>“共同甜区”</strong>、现场关照要点，以及可直接发给两人的沟通与开场话术。</div>
+        </div>
+
+        <div class="pairing-selectors">
+          <div class="pairing-select-box">
+            <label style="color: var(--rigger-color);"><i class="fas fa-hands"></i> 选择施绳方（Rigger / Switch）</label>
+            <select id="pairRiggerSelect" onchange="onRiggerSelectChange()">
+              <option value="">-- 请选择一位缚手或双向学员 --</option>
+            </select>
+          </div>
+          <div class="pairing-vs"><i class="fas fa-times"></i></div>
+          <div class="pairing-select-box">
+            <label style="color: var(--bunny-color);"><i class="fas fa-feather-alt"></i> 选择被缚方 / 模特（Bunny / Switch）</label>
+            <select id="pairBunnySelect" onchange="runPairingAnalysis()">
+              <option value="">-- 请选择一位被缚者、模特或双向 --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="candidate-pool" id="candidatePool"></div>
+
+        <div id="pairingResultContainer">
+          <div style="text-align: center; padding: 40px 20px; color: #94a3b8; background: #f8fafc; border-radius: 12px; border: 1px dashed #cbd5e1;">
+            <i class="fas fa-people-arrows" style="font-size: 2.2rem; margin-bottom: 10px; display: block;"></i>
+            请在上方分别选择一位施绳方和一位被缚方，即可实时生成双人磨合方案、弹性调整指南、现场关照要点与配套话术
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== Tab 3: 全局生源统计 ==================== -->
+      <div class="tab-panel" id="tabStats">
+        <div id="statsContainer"></div>
+      </div>
+    </div>
+
+    <!-- 🌟 单人深度分析弹窗 -->
+    <div class="modal-overlay" id="detailModal" onclick="if(event.target.id==='detailModal') closeModal()">
+      <div class="modal-container" id="modalContainer">
+        <div class="modal-close-sticky">
+          <button class="modal-close-btn" onclick="closeModal()" title="关闭"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <div class="toast-tip" id="toastTip"></div>
+
+    <script>
+      const SUPABASE_URL = "https://cpjjmuzrcvgbaekiqkrx.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_J_s2HOy7kY8mpmEohAYZkw_4gAiqJf2";
+      const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        db: { schema: "s4r" }
+      });
+
+      const ROLE_LABELS = {
+        rigger: "缚手 (Rigger)",
+        bunny: "被缚者 / 模特 (Bunny)",
+        switch: "双向 (Switch)"
+      };
+
+      const STATUS_PILLS = {
+        "待沟通": "pill-amber",
+        "已沟通待排课": "pill-blue",
+        "已排课": "pill-purple",
+        "已完结": "pill-green",
+        "暂缓": "pill-gray"
+      };
+
+      const CALIBRATION_MARKER = "\n\n--- 课后实测校准 ---\n";
+
+      let currentAdminPass = "";
+      let allRecords = [];
+      let filteredRecords = [];
+      let currentPage = 1;
+      const pageSize = 12;
+      let activeRecordId = null;
+
+      let batchMode = false;
+      let selectedIds = new Set();
+
+      // ==================== 登录与数据加载 ====================
+      async function verifyAdminPass() {
+        const pass = document.getElementById("authPassword").value.trim();
+        const btn = document.getElementById("authBtn");
+        if (!pass) return showToast("⚠️ 请输入管理员口令");
+
+        btn.disabled = true;
+        btn.innerText = "正在验证权限...";
+
+        try {
+          const { data: ok, error } = await _supabase.rpc("verify_admin_pass", { input_pass: pass });
+          if (error) throw error;
+          if (ok === true) {
+            currentAdminPass = pass;
+            document.getElementById("authOverlay").style.display = "none";
+            await loadDataFromSupabase();
+          } else {
+            alert("访问口令错误，拒绝访问！");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("验证失败：" + (err.message || "网络异常"));
+        } finally {
+          btn.disabled = false;
+          btn.innerText = "进入分析后台";
+        }
+      }
+
+      document.getElementById("authPassword").addEventListener("keyup", function (e) {
+        if (e.key === "Enter") verifyAdminPass();
+      });
+
+      async function loadDataFromSupabase() {
+        try {
+          const { data, error } = await _supabase.rpc("get_ooo_consultations_for_admin", {
+            input_pass: currentAdminPass
+          });
+          if (error) throw error;
+
+          allRecords = (data || []).map(row => ({ ...row, _analysis: analyzeStudent(row) }));
+
+          const validSet = new Set(allRecords.map(r => r.id));
+          selectedIds.forEach(id => { if (!validSet.has(id)) selectedIds.delete(id); });
+
+          refreshAllViews();
+          showToast(`✅ 已同步 ${allRecords.length} 条私教档案`);
+        } catch (err) {
+          console.error(err);
+          alert("读取数据失败：" + (err.message || "请检查数据库权限"));
+        }
+      }
+
+      function refreshAllViews() {
+        renderKPI();
+        applyFilters();
+        populatePairingSelectors();
+        renderGlobalStats();
+        updateBatchBarUI();
+      }
+
+      // ==================== C1 语义归类 + 备课重点生成（已去掉无用时间切片） ====================
+      const C1_THEMES = [
+        { key: "力学与防滑", words: ["松", "滑", "紧", "结", "受力", "单柱", "双柱", "抽绳", "锁", "稳", "基础"] },
+        { key: "安全与解剖", words: ["麻", "神经", "压迫", "缺血", "安全", "拆解", "查手", "受伤", "底线", "红线", "血运"] },
+        { key: "体位与专项", words: ["胸缚", "后手", "TK", "tk", "股绳", "悬吊", "重心", "龟甲", "倒挂"] },
+        { key: "节奏与控场", words: ["呼吸", "节奏", "留白", "情绪", "痛感", "责绳", "沟通", "配合", "控场", "引导"] },
+        { key: "自缚与模特", words: ["自缚", "单人", "拍照", "摄影", "线条", "对称", "体态", "卸力", "模特", "舞台", "出片", "表现力"] }
+      ];
+
+      function classifyC1Themes(c1Text) {
+        const txt = c1Text || "";
+        const matched = [];
+        C1_THEMES.forEach(t => {
+          if (t.words.some(w => txt.includes(w))) matched.push(t.key);
+        });
+        return matched;
+      }
+
+      function generateLessonPlan(row, flags) {
+        const r = row.rigger_profile;
+        const c = row.common_profile || {};
+        const c1Themes = classifyC1Themes(c.c1_core_problems);
+
+        let posture = "细致陪伴探索型（边绑边聊手感与身体反馈，在放松与安全感里稳步推进）";
+        if (flags.hasShameDefense || flags.isSoloBunny) {
+          posture = "稳态暖场陪伴型（先用温和交流和呼吸练习帮 TA 卸下紧张与顾虑，慢热建立信任）";
+        } else if (flags.hasRushAnxiety || flags.isVisualFan) {
+          posture = "循序正反馈引导型（用清晰的小阶段成就感和贴合身形的基础结构稳住节奏，让 TA 体会稳妥的乐趣）";
+        } else if (flags.hasPainWithoutAftercare) {
+          posture = "全流程关怀示范型（把观察呼吸与温情收尾自然融入技术示范，带 TA 体会高阶缚手的照顾感）";
+        }
+
+        let coreFocus = "单双柱结防滑力学 + 安全词与末梢血运判断";
+        if (c1Themes.length > 0) {
+          const focusMap = {
+            "力学与防滑": "摩擦扣锁死原理、主副绳张力分配与防回弹测试",
+            "安全与解剖": "桡/尺/正中神经走向避让、末梢血色温度判断与3秒应急拆解",
+            "体位与专项": "根据 TA 实际柔韧度动态调整高度与间距，舒服且安全地实操核心结构",
+            "节奏与控场": "抽绳快慢控制、停顿“留白”中的呼吸观察与非语言触觉沟通",
+            "自缚与模特": r ? "单手操作与从容自解边界" : "呼吸卸力、角度借位与定时末梢自检"
+          };
+          coreFocus = c1Themes.map(k => focusMap[k]).join("；");
+        }
+
+        return {
+          posture,
+          coreFocus,
+          c1Themes,
+          c1Raw: c.c1_core_problems || "未填写",
+          c2Raw: c.c2_schedule || "未填写",
+          c3Raw: c.c3_questions || ""
+        };
+      }
+
+      // ==================== 核心筛查与人文关怀分析引擎 ====================
+      function analyzeStudent(row) {
+        const r = row.rigger_profile || null;
+        const b = row.bunny_profile || null;
+        const c = row.common_profile || {};
+        const alerts = [];
+        const prepItems = [];
+        const shortTags = [];
+
+        const flags = {
+          hasShameDefense: false,
+          isSoloBunny: false,
+          hasRushAnxiety: false,
+          isVisualFan: false,
+          hasPainWithoutAftercare: false
+        };
+
+        // 1. Switch 双角色对齐
+        let switchComparison = null;
+        if (row.role === "switch" && r && b) {
+          const rPainHigh = (r.r8_pain_stance || "").includes("精准制造");
+          const rPainLow = (r.r8_pain_stance || "").includes("排斥");
+          const bPainHigh = (b.b9_pain_bottomline || "").includes("冲着这个来");
+          const bPainLow = (b.b9_pain_bottomline || "").includes("温和、无痛");
+          const painDiff = (rPainHigh && !bPainHigh) || (rPainLow && bPainHigh) || (!rPainLow && bPainLow);
+
+          const rPaceSlow = (r.r9_pace || "").includes("慢一点");
+          const bPaceSlow = (b.b10_pace || "").includes("慢一点");
+          const paceDiff = rPaceSlow !== bPaceSlow;
+
+          const rScen = Array.isArray(r.r7_scenarios) ? r.r7_scenarios : [];
+          const bScen = Array.isArray(b.b8_scenarios) ? b.b8_scenarios : [];
+          const rExt = rScen.some(s => s.includes("拍") || s.includes("表演"));
+          const bExt = bScen.some(s => s.includes("摄影") || s.includes("表演"));
+          const scenDiff = rExt !== bExt;
+
+          const rNoCare = (r.r10_aftercare || "").includes("不想牵扯");
+          const bNeedCare = (b.b11_emotion_drop || "").includes("安抚方式") || (b.b11_emotion_drop || "").includes("讲明白");
+          const careDiff = (rNoCare && bNeedCare) || (!rNoCare && (b.b11_emotion_drop || "").includes("抗拒情绪失控"));
+
+          switchComparison = {
+            rows: [
+              { dim: "痛感态度", rVal: r.r8_pain_stance, bVal: b.b9_pain_bottomline, diff: painDiff },
+              { dim: "节奏偏好", rVal: r.r9_pace, bVal: b.b10_pace, diff: paceDiff },
+              { dim: "使用场合", rVal: rScen.join(" / "), bVal: bScen.join(" / "), diff: scenDiff },
+              { dim: "情绪/Drop", rVal: r.r10_aftercare, bVal: b.b11_emotion_drop, diff: careDiff }
+            ]
+          };
+
+          if (painDiff || paceDiff || scenDiff || careDiff) {
+            shortTags.push("⚡Switch需求差异");
+            alerts.push({
+              level: "tune",
+              title: "Switch 双重诉求差异（课前温柔对齐方向）",
+              detail: "同一位学员在扮演【缚手】和【被缚者】时，对痛感、节奏或情绪照顾的期待不太一样是很正常的。课前温和聊聊：这轮更想先满足哪一侧的探索需求。"
+            });
+          }
+        }
+
+        // 2. 缚手关怀与预期分析 (R1~R11 + C2)
+        if (r) {
+          const rLevel = r.r1_level || "";
+          const rZeroOrNew = rLevel.includes("零基础") || rLevel.includes("一两个基础结");
+          const rWantsPain = (r.r8_pain_stance || "").includes("精准制造");
+          const rRejectsPain = (r.r8_pain_stance || "").includes("排斥");
+          const rNoAftercare = (r.r10_aftercare || "").includes("不想牵扯");
+          const rWantsFast = (r.r9_pace || "").includes("紧凑高效");
+          const rGoalDeep = (r.r6_goal_depth || "").includes("死磕");
+          const rFeelings = Array.isArray(r.r5_target_feelings) ? r.r5_target_feelings : [];
+          const rWantsPretty = rFeelings.some(f => f.includes("线条好看"));
+          const rWantsPressureOrMood = rFeelings.some(f => f.includes("压迫感和痛感") || f.includes("呼吸和情绪"));
+          const rShortTime = (c.c2_schedule || "").includes("体验") || (c.c2_schedule || "").includes("2 小时");
+
+          if (rRejectsPain) {
+            shortTags.push("温和向对齐");
+            alerts.push({
+              level: "tune",
+              title: "温和向风格期待对齐",
+              detail: "TA 更喜欢温和、无痛的包裹感。可以提前轻松沟通一下：基础力学和安全照顾是共通的，前面完全按舒缓节奏带，进阶部分再看 TA 自己的接受度与兴趣。"
+            });
+          }
+
+          if (rZeroOrNew && rWantsPain) {
+            shortTags.push("对齐责绳认知");
+            alerts.push({
+              level: "tune",
+              title: "新手对“责绳痛感”充满好奇——温和对齐安全认知",
+              detail: "TA 对深层压迫感有向往，课前可以温和地帮 TA 分清“安全可控的有效张力”与“神经麻木/缺血信号”，让 TA 带着底气去探索，而不是靠蛮力死勒。"
+            });
+          }
+
+          if (rWantsPain && rNoAftercare) {
+            flags.hasPainWithoutAftercare = true;
+            shortTags.push("引导善后关怀");
+            alerts.push({
+              level: "care",
+              title: "💛 引导补全善后关怀（技术与照顾是一体的）",
+              detail: "TA 目前更关注物理与技术操作，可能还没体会到高张力捆绑后双方回稳的价值。课上可从提升搭档信任度切入，带 TA 感受：解绳后递一杯温水、静静陪坐两分钟，能让对方更安心享受你的绳子。"
+            });
+          }
+
+          if (rZeroOrNew && rGoalDeep && rWantsFast) {
+            flags.hasRushAnxiety = true;
+            shortTags.push("分解阶段正反馈");
+            alerts.push({
+              level: "tune",
+              title: "热情很高但想一步到位（R1+R6+R9" + (rShortTime ? "+C2" : "") + "）",
+              detail: "TA 满怀热情想在有限时间里多学东西。开场先帮 TA 画出清晰的进阶地图，把前两节拆出小而确定的成就感（比如稳稳锁定并照顾好一个人），让 TA 自然静下心享受过程。"
+            });
+          }
+
+          if ((r.r11_equipment || "").includes("棉绳、尼龙绳") && (rGoalDeep || rWantsPain || rFeelings.some(f => f.includes("悬吊")))) {
+            shortTags.push("器材手感磨合");
+            alerts.push({
+              level: "tune",
+              title: "🧶 器材手感磨合提醒（R11 vs R6/R8）",
+              detail: "TA 现有棉绳或尼龙绳，与黄麻绳的摩擦力、锁扣回弹差异较大（尼龙绳高拉力容易勒伤皮肤）。课前提醒可先用教室黄麻绳对比感受一下，再慢慢决定要添置什么绳。"
+            });
+          }
+
+          if (rWantsPretty && (rWantsPressureOrMood || rWantsPain)) {
+            shortTags.push("美学与体感兼顾");
+            alerts.push({
+              level: "info",
+              title: "🎨 美学线条与责绳体感的平衡（R5）",
+              detail: "TA 既喜欢线条对称好看，也想学体感引导。课上可以帮 TA 拆解两者的取舍：走线对称重在视觉布局，而人体控场重在顺应身形与呼吸，可以先挑一个作为本轮主线。"
+            });
+          }
+
+          if ((rWantsPressureOrMood || rWantsPain) && r.r4_concerns) {
+            const softHits = ["慌", "空白", "哭", "抖", "不敢", "下不去手", "怕", "手软", "脖子", "胸", "胯"].filter(w => r.r4_concerns.includes(w));
+            if (softHits.length > 0) {
+              shortTags.push("帮缚手建立底气");
+              alerts.push({
+                level: "tune",
+                title: `🤝 温柔帮 TA 克服施绳顾虑（关键词：${softHits.join("、")}）`,
+                detail: `原文：「${r.r4_concerns}」。看对方难受会手软其实是很有共情心的表现。课上用“1~10 分紧度报数互动”替代自己瞎猜，让 TA 听到搭档舒服的正向反馈，心里有底了手就稳了；避讳部位走线也会主动绕开。`
+              });
+            }
+          } else if (r.r4_concerns && r.r4_concerns !== "无" && r.r4_concerns !== "没有") {
+            alerts.push({
+              level: "info",
+              title: "缚手心理顾虑/避讳备忘（R4）",
+              detail: `原文：「${r.r4_concerns}」。课上多留意 TA 的手感节奏与眼神状态，适时给点鼓励。`
+            });
+          }
+        }
+
+        // 3. 被缚者人文关怀与弹性调整 (B1~B12)
+        if (b) {
+          const bNew = (b.b1_experience || "").includes("从来没试过") || (b.b1_experience || "").includes("几次温和");
+          const bWantsPain = (b.b9_pain_bottomline || "").includes("冲着这个来");
+          const bOnlyMild = (b.b9_pain_bottomline || "").includes("温和、无痛");
+          const bPainSensitive = (b.b4_pain_tolerance || "").includes("非常敏感");
+          const bCanBearPain = (b.b4_pain_tolerance || "").includes("比较能扛疼");
+          const bSkinSensitive = (b.b12_skin_sensitivity || "").includes("嫩或敏感");
+          const bStiff = (b.b4_flexibility || "").includes("偏僵硬");
+          const bAttr = Array.isArray(b.b6_attractions) ? b.b6_attractions : [];
+          const bScen = Array.isArray(b.b8_scenarios) ? b.b8_scenarios : [];
+          const bWantsSurrender = bAttr.some(x => x.includes("彻底交出去") || x.includes("直面痛感"));
+          const bWantsCozy = bAttr.some(x => x.includes("解压放松"));
+          const bRejectsEmotion = (b.b11_emotion_drop || "").includes("抗拒情绪失控");
+          const bWantsModel = (b.b2_purpose || "").includes("模特") || bScen.some(s => s.includes("模特") || s.includes("表演"));
+
+          if (bOnlyMild) {
+            shortTags.push("温和舒适区优先");
+            alerts.push({
+              level: "tune",
+              title: "温和舒适体验优先（B9）",
+              detail: "TA 目前偏好温和、无痛的捆绑体验。可以从轻柔的包裹感与呼吸同步起步，在完全不勉强的前提下慢慢感受绳子的贴合度。"
+            });
+          }
+
+          if ((bWantsSurrender || bWantsPain) && bRejectsEmotion) {
+            flags.hasShameDefense = true;
+            shortTags.push("帮TA卸下心理包袱");
+            alerts.push({
+              level: "care",
+              title: "🌸 保护体面与情绪安全感（渴望交付 vs 担心失态）",
+              detail: "TA 内心对深度交付与张力有向往，但在陌生人面前难免有顾虑、怕喘息落泪显得狼狈。课前多一句温暖铺垫——告诉 TA 微颤、喘气或眼眶湿润都是身体自然释放的正常反应，完全不用不好意思；实操时多留意呼吸是否憋住，帮 TA 安心松下来。"
+            });
+          }
+
+          if (bNew && bCanBearPain) {
+            shortTags.push("初体验耐受温柔试探");
+            alerts.push({
+              level: "tune",
+              title: "初体验耐受度建议温柔试探（B1+B4）",
+              detail: "每个人的耐疼曲线不同，静态留白的酸胀和瞬时痛感体验也不一样。TA 虽然自评比较能扛疼，初体验时仍建议多留一点观察窗口，帮 TA 慢慢摸清自己既享受又安全的舒适边界。"
+            });
+          } else if (bNew && bWantsPain) {
+            shortTags.push("对齐责绳体验预期");
+            alerts.push({
+              level: "tune",
+              title: "初体验向往深度痛感——循序渐进建立体感",
+              detail: "TA 对直面痛感很有好奇心，第一节课先用局部校准帮 TA 分清“有张力的酸胀”与“需要出声调整的麻/刺感”，让 TA 知道喊停调整是为了体验得更好，不必硬扛。"
+            });
+          }
+
+          if (bWantsCozy && bOnlyMild && bWantsModel) {
+            shortTags.push("模特体验温柔对齐");
+            alerts.push({
+              level: "tune",
+              title: "📸 美学向往与身体负荷温柔对齐（B6+B9+B8）",
+              detail: "TA 对当摄影/舞台模特充满热情，同时偏好舒适无痛的包裹。课前可以温和对齐一下：好看的线条有时会伴随一些肌肉控姿与皮肤张力，课堂上会在充分照顾身体舒适度的前提下，一点点帮 TA 适应。"
+            });
+          }
+
+          if (bWantsPain && (bPainSensitive || bSkinSensitive || bStiff)) {
+            shortTags.push("期待与体感温柔磨合");
+            alerts.push({
+              level: "care",
+              title: "💛 心理向往与身体敏感度需要温柔磨合",
+              detail: `TA 心里期待有挑战性的张力，但身体反馈【${[bPainSensitive ? "对勒疼较敏感" : "", bSkinSensitive ? "皮肤比较娇嫩" : "", bStiff ? "柔韧度偏紧" : ""].filter(Boolean).join("、")}】。这完全没关系，第一节课从极轻的拉力与软绳起步，随着呼吸和身体热身慢慢往上微调，让身体和心理慢慢合拍。`
+            });
+          }
+        }
+
+        // 4. 对内 vs 对外教法 & 美学桥梁
+        const allScenarios = [
+          ...(r && Array.isArray(r.r7_scenarios) ? r.r7_scenarios : []),
+          ...(b && Array.isArray(b.b8_scenarios) ? b.b8_scenarios : [])
+        ];
+        const hasPhoto = allScenarios.some(s => s.includes("拍") || s.includes("摄影"));
+        const hasStage = allScenarios.some(s => s.includes("上台") || s.includes("表演"));
+        const hasSoloTie = allScenarios.some(s => s.includes("自缚"));
+        const isBeginner = (r && (r.r1_level || "").includes("零基础")) || (b && (b.b1_experience || "").includes("从来没试过"));
+
+        if (hasPhoto || hasStage) {
+          shortTags.push(hasStage ? "舞台向" : "摄影向");
+          if (isBeginner) {
+            flags.isVisualFan = true;
+            shortTags.push("美学与基础桥梁");
+            alerts.push({
+              level: "tune",
+              title: "🎬 美学向往与安全底座的桥梁",
+              detail: `TA 对【${hasStage ? "舞台表演" : "摄影创作"}】很有憧憬。可以先用外观整洁、贴合身形的基础结构给到满满的正反馈，再自然地把防缺血、查手融合进去，让美感建立在自在安全之上。`
+            });
+          }
+          if (hasPhoto) {
+            alerts.push({
+              level: "info",
+              title: "📸 摄影创作贴心提示（摆拍微调与减压）",
+              detail: "摆拍调灯光容易耗时长，课上可以教 TA 习惯看时间提醒、用小手法临时减压，以及靠视角错位出线条，让拍摄过程既出片又不用死撑。"
+            });
+          }
+          if (hasStage) {
+            alerts.push({
+              level: "info",
+              title: "🎭 舞台/沙龙表演贴心提示（兴奋期自检）",
+              detail: "上台兴奋时人容易忽略手脚发麻，课上顺带练练自然隐蔽的查手动作、默契的无声小暗号和流畅快拆，上台会更从容。"
+            });
+          }
+        } else if (allScenarios.some(s => s.includes("私下"))) {
+          alerts.push({
+            level: "info",
+            title: "🌿 私密互动侧重（重感受与彼此照应）",
+            detail: "TA 重在私下真实的互动体验：走线不用强求完美对称，重点体会受力舒适度、呼吸同频和指尖温度。"
+          });
+        }
+        if (hasSoloTie) {
+          prepItems.push("含独处自缚诉求：重点分享单手解绳、自我体感观察及选出适合自己放松的安稳体位");
+        }
+
+        // 5. 搭档与单人实操关怀
+        if (r) {
+          const r2 = r.r2_partner || "";
+          if (r2.includes("有固定搭档")) {
+            shortTags.push("有搭档");
+            alerts.push({
+              level: "info",
+              title: "👥 固定搭档配对提示",
+              detail: "TA 会和固定搭档一起来上课。等搭档填完被缚者问卷后，可以去【双人配对磨合台】把两人放一起看看默契点、现场关照要点和配套话术。"
+            });
+          } else if (r2.includes("自缚")) {
+            shortTags.push("单人·自缚/教具");
+            const needsPartnerSkill = (r.r6_goal_depth || "").includes("死磕") ||
+              (Array.isArray(r.r5_target_feelings) && r.r5_target_feelings.some(f => f.includes("呼吸和情绪") || f.includes("痛感")));
+            if (needsPartnerSkill) {
+              alerts.push({
+                level: "info",
+                title: "单人自缚起步与后续进阶衔接",
+                detail: "前 1-2 节完全可以先用自缚大腿/前臂找手感（自己绑自己最懂哪里舒服、哪里会麻）；等想进一步体会双人呼吸引导与控场时，再自然过渡到约助教/模特实操即可。"
+              });
+            } else {
+              alerts.push({
+                level: "ok",
+                title: "单人自缚/教具起步很合适",
+                detail: "推荐前两节从大腿/前臂自缚开始，安全感足且能直观体会张力变化。"
+              });
+            }
+          } else {
+            shortTags.push("单人·待配模特");
+            const wantsPain = (r.r8_pain_stance || "").includes("精准制造");
+            const isNew = (r.r1_level || "").includes("零基础");
+            let modelAdvice = "可前往【双人配对磨合台】看看库内哪位模特/助教和 TA 最合拍；约人前把出场费和模特的身体偏好同步好即可。";
+            if (isNew && wantsPain) {
+              modelAdvice = "新手刚摸绳子容易手劲拿不准，实操时优先配经验丰富、能温和准确报错体感的熟练助教来磨合（前两节也可穿插自缚前臂找手感）。";
+            } else if ((r.r8_pain_stance || "").includes("排斥")) {
+              modelAdvice = "TA 喜欢温和路线，建议匹配性格柔和、沟通舒展的助教/模特，两人练起来会更轻松愉快。" + modelAdvice;
+            }
+            alerts.push({ level: "tune", title: "单人缚手 · 实操搭档匹配建议", detail: modelAdvice });
+          }
+        }
+
+        if (b && !r) {
+          const b2 = b.b2_purpose || "";
+          if (b2.includes("没搭档")) {
+            shortTags.push("单人·摸清边界");
+            alerts.push({
+              level: "info",
+              title: "单人被缚者 · 建立安全识别感",
+              detail: "TA 想先摸清自己的身体舒适区和危险信号。课上可以用温柔可控的力度带 TA 感受不同拉力的区别，让 TA 以后和别人玩时更有底气保护自己。"
+            });
+          } else if (b2.includes("模特")) {
+            shortTags.push("单人·模特表现力");
+            alerts.push({
+              level: "info",
+              title: "单人模特 · 体态舒展与卸力配合",
+              detail: "重点带 TA 练习在绳子里怎么呼吸放松、用角度借位拍出好看线条，以及怎样和缚手默契沟通。"
+            });
+          }
+          if (!b2.includes("有固定搭档")) {
+            flags.isSoloBunny = true;
+            alerts.push({
+              level: "tune",
+              title: "🚶‍♀️ 孤身前来上课 · 课后回稳陪伴提醒",
+              detail: "TA 是一个人独自前来探索的（没有伴侣陪着回家）。课前多给一点环境安心感，下课后留足 15–20 分钟陪 TA 喝完温水彻底回稳，晚上也可以发一句简单的问候。"
+            });
+          }
+        }
+
+        // 6. 身体差异的弹性调整 & 真正需守护的伤病边界
+        if (r) {
+          const rInj = Array.isArray(r.r3_injuries) ? r.r3_injuries : [];
+          if (rInj.some(x => x.includes("手腕"))) prepItems.push("缚手腕/肘曾有不适：教导借用身体重心与杠杆抽绳（更省力护腕），随时备好安全剪");
+          if (rInj.some(x => x.includes("腰椎") || x.includes("久跪"))) prepItems.push("缚手腰膝/久跪容易累：提前备好【矮凳】或【厚跪垫】，坐着一样能优雅施绳");
+          if (rInj.some(x => x.includes("脖子") || x.includes("上肢力量"))) prepItems.push("缚手颈肩劳损/上肢轻：侧重借力技巧与温和省力的摩擦扣走线");
+          if (r.r3_note) prepItems.push("缚手个人身体备注：" + r.r3_note);
+          if ((r.r11_equipment || "").includes("暂时没有")) prepItems.push("学员暂未自备器材：提前准备手感舒适的课堂借用绳及安全剪");
+        }
+
+        if (b) {
+          const bInj = Array.isArray(b.b3_injuries) ? b.b3_injuries : [];
+          const hasShoulderInjury = bInj.some(x => x.includes("肩袖") || x.includes("脱臼"));
+          const isStiff = (b.b4_flexibility || "").includes("偏僵硬");
+
+          if (hasShoulderInjury) {
+            prepItems.push("肩部曾有旧伤/脱臼史（优先保护微调）：做后手等动作前先问清哪一侧/哪个角度会扯痛，优先从低位、宽腕距、坐姿减负或前臂替代起步，舒适感第一");
+          } else if (isStiff) {
+            shortTags.push("柔韧可调后手");
+            prepItems.push("柔韧性偏紧（可调整实现后手缚）：不强求一步到位的高位贴背，先从腰际低位后手、放宽双手间距起步，配合热身与呼气慢慢下沉，在磨合中找到舒服的角度");
+          }
+
+          if (bInj.some(x => x.includes("颈椎") || x.includes("腰椎"))) {
+            prepItems.push("颈腰椎曾有不适：多用靠垫支撑身体重心，挑选腰背舒展不吃力的姿态");
+          }
+          if (bInj.some(x => x.includes("腕管") || x.includes("神经"))) {
+            prepItems.push("手肘/神经较敏感：每次成结后留心观察手温血色，勤做小幅放松微调");
+          }
+          if (bInj.some(x => x.includes("哮喘") || x.includes("心脏") || x.includes("低血糖"))) {
+            prepItems.push("💛 呼吸/心血管/低血糖关怀：胸廓走线保持呼吸顺畅不压迫，桌面常备【温水与小糖果】");
+          }
+          if (bInj.some(x => x.includes("手术") || x.includes("骨质疏松") || x.includes("服药") || x.includes("淤青"))) {
+            shortTags.push("医疗边界确认");
+            alerts.push({
+              level: "care",
+              title: "🛡️ 身体特殊状况关怀确认（手术/服药/骨质/易淤青）",
+              detail: "TA 勾选了近期手术、易淤青、骨质疏松或正在服药。约课前温和问清楚具体部位与恢复情况，避开脆弱区域，选出最适合 TA 当前状态的柔和体验方案。"
+            });
+          }
+          if (b.b3_note) prepItems.push("被缚者其他身体备注：" + b.b3_note);
+
+          if ((b.b12_skin_sensitivity || "").includes("嫩或敏感")) {
+            prepItems.push("皮肤较娇嫩：准备煮洗打蜡的软麻绳或棉绳，让摩擦感温和舒适");
+          } else if ((b.b12_skin_sensitivity || "").includes("不确定")) {
+            prepItems.push("皮肤敏感度待摸索：开场先拿一段绳在手臂轻试几次，选最舒服的材质");
+          }
+
+          if (b.b5_taboos && b.b5_taboos !== "无" && b.b5_taboos !== "没有" && b.b5_taboos !== "暂无") {
+            shortTags.push("需守护的心理界限");
+            alerts.push({
+              level: "care",
+              title: "🛡️ 需温柔守护的心理/身体界限（B5）",
+              detail: `原文：「${b.b5_taboos}」。开课前提前和 TA 确认好会完全尊重并绕开这些区域，约定好随时可调整的无声手势，让 TA 彻底放心。`
+            });
+          }
+        }
+
+        prepItems.push("第一节课温和校准：从低拉力测试起步，随时问一句“现在觉得几分紧、舒服吗”，一起磨合参数");
+        prepItems.push("留出 15–20 分钟温情收尾与余韵交流（递温水、备小零食、检查压痕并聊聊刚才的感受，让彼此彻底松下来）");
+
+        const hasCare = alerts.some(a => a.level === "care");
+        const hasTune = alerts.some(a => a.level === "tune");
+
+        const sevOrder = { care: 0, tune: 1, info: 2, ok: 3 };
+        alerts.sort((x, y) => (sevOrder[x.level] ?? 9) - (sevOrder[y.level] ?? 9));
+
+        const lessonPlan = generateLessonPlan(row, flags);
+        const unpacked = unpackMentorNotes(row.mentor_notes);
+
+        return {
+          alerts,
+          prepItems,
+          shortTags,
+          switchComparison,
+          lessonPlan,
+          comfortZone: unpacked.calibration.comfort || "",
+          hasCare,
+          hasTune,
+          hasAnyFocus: hasCare || hasTune
+        };
+      }
+
+      // ==================== 课后实测偏差与正向舒适区校准：解析与打包 ====================
+      function unpackMentorNotes(rawNotes) {
+        const str = rawNotes || "";
+        const idx = str.indexOf(CALIBRATION_MARKER);
+        if (idx === -1) {
+          return {
+            freeNotes: str,
+            calibration: { bias: "尚未实测", physical: "", comfort: "", tech: "", progress: "" }
+          };
+        }
+        const freeNotes = str.slice(0, idx);
+        const calBlock = str.slice(idx + CALIBRATION_MARKER.length);
+        const getVal = (prefix) => {
+          const line = calBlock.split("\n").find(l => l.startsWith(prefix));
+          return line ? line.slice(prefix.length).trim() : "";
+        };
+        return {
+          freeNotes,
+          calibration: {
+            bias: getVal("[耐受度偏差]") || "尚未实测",
+            physical: getVal("[身体实测补充]"),
+            comfort: getVal("[舒适区与高光瞬间]"),
+            tech: getVal("[技术短板锚点]"),
+            progress: getVal("[已解锁与下节计划]")
+          }
+        };
+      }
+
+      function packMentorNotes(freeNotes, cal) {
+        const cleanFree = (freeNotes || "").trimEnd();
+        const hasAnyCal = (cal.bias && cal.bias !== "尚未实测") || cal.physical || cal.comfort || cal.tech || cal.progress;
+        if (!hasAnyCal) return cleanFree;
+
+        const block = [
+          `[耐受度偏差] ${cal.bias || "尚未实测"}`,
+          `[身体实测补充] ${cal.physical || ""}`,
+          `[舒适区与高光瞬间] ${cal.comfort || ""}`,
+          `[技术短板锚点] ${cal.tech || ""}`,
+          `[已解锁与下节计划] ${cal.progress || ""}`
+        ].join("\n");
+
+        return (cleanFree ? cleanFree : "") + CALIBRATION_MARKER + block;
+      }
+
+      // ==================== Tab 1: KPI + 列表 + 批量管理 ====================
+      function renderKPI() {
+        const total = allRecords.length;
+        const riggerCnt = allRecords.filter(x => x.role === "rigger").length;
+        const bunnyCnt = allRecords.filter(x => x.role === "bunny").length;
+        const switchCnt = allRecords.filter(x => x.role === "switch").length;
+        const pendingCnt = allRecords.filter(x => x.mentor_status === "待沟通").length;
+        const focusCnt = allRecords.filter(x => x.has_injury_flag || x.has_taboo_flag || x._analysis.hasAnyFocus || x.risk_level === "high").length;
+        const soloRiggerCnt = allRecords.filter(x => (x.role === "rigger" || x.role === "switch") && !x.has_partner_flag).length;
+
+        document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-icon"><i class="fas fa-users"></i></div>
+          <div>
+            <div class="kpi-num">${total}</div>
+            <div class="kpi-label">总档案 (缚${riggerCnt} / 被${bunnyCnt} / 双${switchCnt})</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+          <div>
+            <div class="kpi-num">${pendingCnt}</div>
+            <div class="kpi-label">待沟通学员</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-rose">
+          <div class="kpi-icon"><i class="fas fa-hand-holding-heart"></i></div>
+          <div>
+            <div class="kpi-num">${focusCnt}</div>
+            <div class="kpi-label">需重点照护 / 预期磨合</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-icon"><i class="fas fa-user-astronaut"></i></div>
+          <div>
+            <div class="kpi-num">${soloRiggerCnt}</div>
+            <div class="kpi-label">无搭档缚手 / 双向</div>
+          </div>
+        </div>
+      `;
+      }
+
+      function applyFilters() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const roleFilter = document.getElementById("filterRole").value;
+        const statusFilter = document.getElementById("filterStatus").value;
+        const alertFilter = document.getElementById("filterAlert").value;
+
+        filteredRecords = allRecords.filter(row => {
+          if (roleFilter && row.role !== roleFilter) return false;
+          if (statusFilter && row.mentor_status !== statusFilter) return false;
+
+          if (alertFilter === "has_warnings" && !row._analysis.hasAnyFocus) return false;
+          if (alertFilter === "has_injury" && !row.has_injury_flag) return false;
+          if (alertFilter === "no_partner" && !((row.role === "rigger" || row.role === "switch") && !row.has_partner_flag)) return false;
+          if (alertFilter === "risk_high" && !(row.risk_level === "high" || row._analysis.hasCare)) return false;
+
+          if (q) {
+            const hay = [
+              row.nickname,
+              row.mentor_notes,
+              (row.mentor_tags || []).join(" "),
+              row.common_profile?.c1_core_problems,
+              row.common_profile?.c3_questions,
+              row.rigger_profile?.r4_concerns,
+              row.bunny_profile?.b5_taboos
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const maxPage = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+        if (currentPage > maxPage) currentPage = maxPage;
+
+        document.getElementById("resultCountLabel").textContent = `筛选结果：${filteredRecords.length} / ${allRecords.length} 条`;
+        renderCardsGrid();
+      }
+
+      function getCurrentPageItems() {
+        const start = (currentPage - 1) * pageSize;
+        return filteredRecords.slice(start, start + pageSize);
+      }
+
+      function renderCardsGrid() {
+        const grid = document.getElementById("cardsGrid");
+        const pBar = document.getElementById("paginationBar");
+
+        if (filteredRecords.length === 0) {
+          grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:#94a3b8;">没有符合条件的学员档案</div>`;
+          pBar.innerHTML = "";
+          return;
+        }
+
+        const pageItems = getCurrentPageItems();
+
+        grid.innerHTML = pageItems.map(row => {
+          const timeStr = new Date(row.created_at).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+          const roleBadge = row.role === "rigger"
+            ? `<span class="pill pill-indigo">缚手</span>`
+            : row.role === "bunny"
+              ? `<span class="pill pill-pink">被缚/模特</span>`
+              : `<span class="pill pill-purple">双向</span>`;
+
+          const statusClass = STATUS_PILLS[row.mentor_status] || "pill-gray";
+          const statusBadge = `<span class="pill ${statusClass}">${escapeHtml(row.mentor_status)}</span>`;
+
+          const careBadge = (row.risk_level === "high" || row._analysis.hasCare)
+            ? `<span class="pill pill-rose"><i class="fas fa-heart"></i> 重点照护</span>`
+            : (row.risk_level === "attention" || row._analysis.hasTune || row.has_injury_flag)
+              ? `<span class="pill pill-amber"><i class="fas fa-sliders-h"></i> 建议微调</span>`
+              : `<span class="pill pill-green">状态平稳</span>`;
+
+          const autoTagHtml = row._analysis.shortTags.slice(0, 3).map(t => `<span class="pill pill-gray">${escapeHtml(t)}</span>`).join("");
+          const customTagHtml = (row.mentor_tags || []).slice(0, 2).map(t => `<span class="pill pill-purple">#${escapeHtml(t)}</span>`).join("");
+          const prob = row.common_profile?.c1_core_problems || "未填写核心问题";
+          const comfortHint = row._analysis.comfortZone;
+          const isSelected = batchMode && selectedIds.has(row.id);
+
+          return `
+          <div class="student-card role-${row.role} ${isSelected ? "batch-selected" : ""}" onclick="handleCardClick('${row.id}')">
+            <div class="card-top">
+              <div class="card-name-wrap">
+                ${batchMode ? `<input type="checkbox" class="card-batch-checkbox" ${isSelected ? "checked" : ""} onclick="event.stopPropagation(); toggleCardSelect('${row.id}')" />` : ""}
+                <div class="card-name">${escapeHtml(row.nickname)}</div>
+              </div>
+              <div class="card-top-right">
+                <div class="card-time">${timeStr}</div>
+                <button class="card-delete-btn" title="删除此档案" onclick="event.stopPropagation(); deleteRecord('${row.id}')">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </div>
+            <div class="card-badges">
+              ${roleBadge}${statusBadge}${careBadge}${autoTagHtml}${customTagHtml}
+            </div>
+            <div class="card-problem">${escapeHtml(prob)}</div>
+            ${comfortHint ? `<div class="card-comfort-hint">🌸 舒适区：${escapeHtml(comfortHint)}</div>` : ""}
+            <div class="card-footer">
+              <span>${escapeHtml(row.common_profile?.c2_schedule || "未填频率")}</span>
+              <span style="color: var(--primary); font-weight: 600;">
+                ${batchMode ? (isSelected ? "已勾选" : "点击勾选") : '查看关怀诊断与笔记 <i class="fas fa-chevron-right"></i>'}
+              </span>
+            </div>
+          </div>
+        `;
+        }).join("");
+
+        const totalPages = Math.ceil(filteredRecords.length / pageSize);
+        pBar.innerHTML = "";
+        if (totalPages > 1) {
+          const mkBtn = (text, page, disabled, active) => {
+            const b = document.createElement("button");
+            b.className = `page-btn ${active ? "active" : ""}`;
+            b.textContent = text;
+            b.disabled = disabled;
+            b.onclick = () => { currentPage = page; renderCardsGrid(); };
+            return b;
+          };
+          pBar.appendChild(mkBtn("上一页", currentPage - 1, currentPage === 1, false));
+          for (let i = 1; i <= totalPages; i++) pBar.appendChild(mkBtn(String(i), i, false, i === currentPage));
+          pBar.appendChild(mkBtn("下一页", currentPage + 1, currentPage === totalPages, false));
+        }
+      }
+
+      function handleCardClick(id) {
+        if (batchMode) toggleCardSelect(id);
+        else openStudentModal(id);
+      }
+
+      function toggleBatchMode() {
+        batchMode = !batchMode;
+        if (!batchMode) selectedIds.clear();
+        updateBatchBarUI();
+        renderCardsGrid();
+      }
+
+      function updateBatchBarUI() {
+        const btn = document.getElementById("batchToggleBtn");
+        const bar = document.getElementById("batchBar");
+        const num = document.getElementById("selectedCountNum");
+        const delBtn = document.getElementById("batchDeleteBtn");
+
+        btn.classList.toggle("active-mode", batchMode);
+        btn.innerHTML = batchMode ? '<i class="fas fa-times"></i> 退出批量' : '<i class="fas fa-tasks"></i> 批量管理';
+        bar.classList.toggle("active", batchMode);
+        num.textContent = String(selectedIds.size);
+        delBtn.disabled = selectedIds.size === 0;
+      }
+
+      function toggleCardSelect(id) {
+        if (selectedIds.has(id)) selectedIds.delete(id);
+        else selectedIds.add(id);
+        updateBatchBarUI();
+        renderCardsGrid();
+      }
+
+      function selectAllCurrentPage() {
+        getCurrentPageItems().forEach(item => selectedIds.add(item.id));
+        updateBatchBarUI();
+        renderCardsGrid();
+      }
+
+      function clearBatchSelection() {
+        selectedIds.clear();
+        updateBatchBarUI();
+        renderCardsGrid();
+      }
+
+      async function deleteRecord(id) {
+        const target = allRecords.find(r => r.id === id);
+        const name = target ? target.nickname : "该学员";
+        if (!confirm(`确定要彻底删除【${name}】的这份档案吗？删除后不可恢复！`)) return;
+
+        try {
+          const { data: ok, error } = await _supabase.rpc("delete_ooo_consultation_for_admin", {
+            input_pass: currentAdminPass,
+            consultation_id: id
+          });
+          if (error) throw error;
+          if (ok !== true) throw new Error("未找到可删除的记录或权限校验失败");
+
+          allRecords = allRecords.filter(r => r.id !== id);
+          selectedIds.delete(id);
+          if (activeRecordId === id) closeModal();
+          refreshAllViews();
+          showToast(`🗑️ 已删除【${name}】的档案`);
+        } catch (err) {
+          console.error(err);
+          alert("删除失败：" + (err.message || "权限异常"));
+        }
+      }
+
+      async function batchDeleteSelected() {
+        const ids = Array.from(selectedIds);
+        if (ids.length === 0) return showToast("⚠️ 请先勾选要删除的档案");
+
+        const names = ids.map(id => allRecords.find(r => r.id === id)?.nickname || "未命名").slice(0, 5).join("、");
+        const suffix = ids.length > 5 ? ` 等共 ${ids.length} 条` : `（共 ${ids.length} 条）`;
+        if (!confirm(`确定要彻底删除【${names}】${suffix}档案吗？删除后不可恢复！`)) return;
+
+        const delBtn = document.getElementById("batchDeleteBtn");
+        delBtn.disabled = true;
+        delBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在删除...';
+
+        try {
+          const results = await Promise.all(
+            ids.map(id => _supabase.rpc("delete_ooo_consultation_for_admin", {
+              input_pass: currentAdminPass,
+              consultation_id: id
+            }).then(res => ({ id, ...res })))
+          );
+
+          const deletedSet = new Set(results.filter(r => !r.error && r.data === true).map(r => r.id));
+          const failedCount = ids.length - deletedSet.size;
+          allRecords = allRecords.filter(r => !deletedSet.has(r.id));
+          deletedSet.forEach(id => selectedIds.delete(id));
+          if (deletedSet.size > 0 && failedCount === 0) batchMode = false;
+
+          refreshAllViews();
+          if (failedCount > 0) alert(`已删除 ${deletedSet.size} 条，有 ${failedCount} 条删除失败，请刷新重试。`);
+          else showToast(`🗑️ 已成功批量删除 ${deletedSet.size} 条档案`);
+        } catch (err) {
+          console.error(err);
+          alert("批量删除遇到异常：" + (err.message || "网络错误"));
+        } finally {
+          delBtn.disabled = selectedIds.size === 0;
+          delBtn.innerHTML = '<i class="fas fa-trash-alt"></i> 批量删除所选';
+        }
+      }
+
+      // ==================== 单人深度分析弹窗 ====================
+      function openStudentModal(id) {
+        const row = allRecords.find(x => x.id === id);
+        if (!row) return;
+        activeRecordId = id;
+
+        const a = row._analysis;
+        const lp = a.lessonPlan;
+        const r = row.rigger_profile;
+        const b = row.bunny_profile;
+        const c = row.common_profile || {};
+        const unpacked = unpackMentorNotes(row.mentor_notes);
+
+        const alertsHtml = a.alerts.length > 0
+          ? a.alerts.map(al => `
+            <div class="alert-item alert-${al.level}">
+              <div class="alert-title">${escapeHtml(al.title)}</div>
+              <div>${escapeHtml(al.detail)}</div>
+            </div>
+          `).join("")
+          : `<div class="alert-item alert-ok"><div class="alert-title">✅ 整体状态非常舒展平稳</div><div>暂未检测到特殊身体顾虑或预期反差，课上顺其自然、边沟通边享受即可。</div></div>`;
+
+        const switchHtml = a.switchComparison ? `
+        <div class="section-box">
+          <div class="section-box-title">
+            <span><i class="fas fa-balance-scale" style="color: var(--primary);"></i> Switch 双角色诉求对照表（R vs B）</span>
+          </div>
+          <table class="compare-table">
+            <thead>
+              <tr><th style="width:110px;">维度</th><th>作为缚手（Rigger）</th><th>作为被缚者（Bunny）</th></tr>
+            </thead>
+            <tbody>
+              ${a.switchComparison.rows.map(rw => `
+                <tr class="${rw.diff ? "row-diff" : ""}">
+                  <td><strong>${rw.dim}</strong>${rw.diff ? '<br><span class="pill pill-amber">诉求不同</span>' : ""}</td>
+                  <td>${escapeHtml(rw.rVal || "--")}</td>
+                  <td>${escapeHtml(rw.bVal || "--")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : "";
+
+        const wechatScript = generateWechatScript(row);
+
+        const modalHtml = `
+        <div id="modalCaptureArea" style="padding: 4px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px; border-bottom:2px solid var(--primary); padding-bottom:12px; padding-right:48px;">
+            <div>
+              <h2 style="font-size:1.3rem; color:#0f172a; margin-bottom:4px;">
+                <i class="fas fa-id-card" style="color:var(--primary);"></i> 【${escapeHtml(row.nickname)}】的课前关怀与分析档案
+              </h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:0.82rem; color:#64748b;">
+                <span class="pill pill-purple">${ROLE_LABELS[row.role]}</span>
+                <span>提交时间：${new Date(row.created_at).toLocaleString("zh-CN")}</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="jumpToPairingWith('${row.id}')">
+                <i class="fas fa-people-arrows"></i> 带入双人磨合台
+              </button>
+              <button class="btn btn-primary" onclick="downloadModalImage('${row.id}')">
+                <i class="fas fa-camera"></i> 保存长图
+              </button>
+            </div>
+          </div>
+
+          <!-- A. 个体差异与关怀洞察 -->
+          <div class="section-box">
+            <div class="section-box-title">
+              <span><i class="fas fa-hand-holding-heart" style="color: #e11d48;"></i> 个体特征洞察与柔和调整建议</span>
+            </div>
+            ${alertsHtml}
+          </div>
+
+          ${switchHtml}
+
+          <!-- B. 备课重点与贴心准备（已取消无用时间切片） -->
+          <div class="section-box">
+            <div class="section-box-title">
+              <span><i class="fas fa-chalkboard-teacher" style="color: var(--primary);"></i> 备课重点与贴心准备</span>
+            </div>
+
+            <div class="lesson-plan-meta">
+              <div style="width:100%;"><strong>建议带课姿态：</strong>${escapeHtml(lp.posture)}</div>
+              <div style="width:100%;"><strong>建议切入重点：</strong>${escapeHtml(lp.coreFocus)}</div>
+              <div style="width:100%;"><strong>期望频率时长：</strong>${escapeHtml(lp.c2Raw)}</div>
+              <div style="width:100%; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong>C1 命中教学主题：</strong>
+                ${lp.c1Themes.length > 0 ? lp.c1Themes.map(t => `<span class="pill pill-indigo">${t}</span>`).join("") : '<span class="pill pill-gray">综合基础评估</span>'}
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <strong style="font-size:0.88rem; color:#1e293b;"><i class="fas fa-toolbox" style="color: var(--primary);"></i> 场地物资与身形微调备忘：</strong>
+              <ul style="padding-left: 20px; font-size: 0.86rem; color: #334155; line-height: 1.7; margin-top:4px;">
+                ${a.prepItems.map(it => `<li>${escapeHtml(it)}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="anchor-box">
+              <div><strong>🎯 下课前记得回应 TA 最关心的事（C1 原话）：</strong>${escapeHtml(lp.c1Raw)}</div>
+              ${lp.c3Raw && lp.c3Raw !== "无" ? `<div style="margin-top:4px;"><strong>❓ 学员补充提问（C3）：</strong>${escapeHtml(lp.c3Raw)}</div>` : ""}
+            </div>
+          </div>
+
+          <!-- C. 微信约课确认话术 -->
+          <div class="section-box">
+            <div class="section-box-title">
+              <span><i class="fab fa-weixin" style="color: #10b981;"></i> 约课前微信 4 项温和沟通话术（可直接微调复制）</span>
+              <button class="btn btn-success" style="padding: 5px 12px; font-size: 0.8rem;" onclick="copyTextById('wechatScriptBox')">
+                <i class="fas fa-copy"></i> 一键复制话术
+              </button>
+            </div>
+            <div class="script-preview" id="wechatScriptBox">${escapeHtml(wechatScript)}</div>
+          </div>
+        </div>
+
+        <!-- D. 导师笔记与课后实测舒适区校准（写回云端） -->
+        <div class="section-box" style="background: #faf5ff; border-color: #ddd6fe;">
+          <div class="section-box-title">
+            <span><i class="fas fa-edit" style="color: var(--primary-dark);"></i> 导师跟进、私密笔记与实测舒适区档案（仅后台保存）</span>
+            ${row.reviewed_at ? `<span style="font-size:0.78rem; color:#64748b; font-weight:400;">上次审阅：${new Date(row.reviewed_at).toLocaleString("zh-CN")}</span>` : ""}
+          </div>
+          <div class="mentor-form-grid">
+            <div class="form-field">
+              <label>当前跟进状态</label>
+              <select id="editMentorStatus">
+                ${["待沟通", "已沟通待排课", "已排课", "已完结", "暂缓"].map(st => `<option value="${st}" ${row.mentor_status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-field">
+              <label>照护与微调关注度</label>
+              <select id="editRiskLevel">
+                <option value="normal" ${row.risk_level === "normal" ? "selected" : ""}>normal（状态平稳，常规推进）</option>
+                <option value="attention" ${row.risk_level === "attention" ? "selected" : ""}>attention（建议微调体位/沟通节奏）</option>
+                <option value="high" ${row.risk_level === "high" ? "selected" : ""}>high（需重点照护旧伤或心理边界）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field" style="margin-bottom: 12px;">
+            <label>导师自定义标签（多个标签用英文逗号 , 隔开）</label>
+            <input type="text" id="editMentorTags" value="${escapeHtml((row.mentor_tags || []).join(", "))}" placeholder="例如：零基础, 需约模特, 适合低位后手" />
+            <div class="quick-tag-bar">
+              ${["零基础", "搭档已填表", "需约模特", "自缚起步", "偏温和享受", "偏责绳向", "适合低位后手", "喜欢慢留白", "已对齐预期", "已实测校准"].map(tag => `<span class="quick-tag-chip" onclick="appendQuickTag('${tag}')">+ ${tag}</span>`).join("")}
+            </div>
+          </div>
+          <div class="form-field" style="margin-bottom: 12px;">
+            <label>私密教学笔记 / 备课思路</label>
+            <textarea id="editMentorNotes" placeholder="记录沟通感受、选绳方案、体位微调灵感等...">${escapeHtml(unpacked.freeNotes)}</textarea>
+          </div>
+
+          <!-- 课后闭环：自评 vs 实测舒适区校准 -->
+          <div class="calibration-box">
+            <div class="calibration-title"><i class="fas fa-seedling" style="color: #10b981;"></i> 课后闭环：实测偏差与正向舒适区记录（自动随笔记保存）</div>
+            <div class="mentor-form-grid" style="margin-bottom:0;">
+              <div class="form-field full-span">
+                <label style="color:#047857;">🌸 TA 最享受的瞬间 / 身体打开的舒适区间（复训与配对极有用！）</label>
+                <input class="comfort-input" type="text" id="calComfort" value="${escapeHtml(unpacked.calibration.comfort)}" placeholder="例如：低位宽距后手配合慢呼气很放松 / 极度享受稳重缓慢的包裹感与留白" />
+              </div>
+              <div class="form-field">
+                <label>耐受度实测偏差</label>
+                <select id="calBias">
+                  ${["尚未实测", "与问卷自评一致", "实测比自评更敏感（建议轻柔起手）", "实测比自评更稳（可放心顺畅推进）"].map(v => `<option value="${v}" ${unpacked.calibration.bias === v ? "selected" : ""}>${v}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-field">
+                <label>身体实测观察补充</label>
+                <input type="text" id="calPhysical" value="${escapeHtml(unpacked.calibration.physical)}" placeholder="如：左肩偏紧但活动热身后打开很多 / 紧张时会憋气" />
+              </div>
+              <div class="form-field">
+                <label>技术 / 配合可打磨点</label>
+                <input type="text" id="calTech" value="${escapeHtml(unpacked.calibration.tech)}" placeholder="如：右手抽绳可再稳一些 / 呼吸卸力越来越顺了" />
+              </div>
+              <div class="form-field">
+                <label>已解锁体验 & 下节推荐</label>
+                <input type="text" id="calProgress" value="${escapeHtml(unpacked.calibration.progress)}" placeholder="如：已享受单双柱与低位后手，下节尝试坐姿胸缚" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-danger" onclick="deleteRecord('${row.id}')">
+              <i class="fas fa-trash-alt"></i> 删除此档案
+            </button>
+            <button class="btn btn-primary" id="saveMentorBtn" onclick="saveMentorAnalysis('${row.id}')">
+              <i class="fas fa-save"></i> 保存导师分析与舒适区到云端
+            </button>
+          </div>
+        </div>
+
+        <!-- E. 原始问卷明细 -->
+        <div class="section-box">
+          <details open>
+            <summary>
+              <span><i class="fas fa-file-alt" style="color: #64748b; margin-right:6px;"></i> 学员原始问卷全部明细</span>
+              <span class="pill pill-gray">点击收起 / 展开</span>
+            </summary>
+            <div class="kv-list" style="margin-top:12px;">
+              <div class="kv-item"><div class="kv-q">期望解决的 1~2 个具体问题 (C1)</div><div class="kv-a">${escapeHtml(c.c1_core_problems)}</div></div>
+              <div class="kv-item"><div class="kv-q">期望上课频率与时长 (C2)</div><div class="kv-a">${escapeHtml(c.c2_schedule)}</div></div>
+              <div class="kv-item"><div class="kv-q">对老师或课程的补充提问 (C3)</div><div class="kv-a">${escapeHtml(c.c3_questions || "无")}</div></div>
+              ${r ? buildRiggerRawHtml(r) : ""}
+              ${b ? buildBunnyRawHtml(b) : ""}
+            </div>
+          </details>
+        </div>
+      `;
+
+        document.getElementById("modalBody").innerHTML = modalHtml;
+        document.getElementById("detailModal").style.display = "flex";
+        document.getElementById("modalContainer").scrollTop = 0;
+      }
+
+      function buildRiggerRawHtml(r) {
+        return `
+        <div style="margin-top:8px; font-weight:700; color:var(--rigger-color); font-size:0.9rem;">▼ 二、缚手（Rigger）填写明细</div>
+        <div class="kv-item"><div class="kv-q">R1. 当前施绳水平</div><div class="kv-a">${escapeHtml(r.r1_level)}</div></div>
+        <div class="kv-item"><div class="kv-q">R2. 固定搭档情况</div><div class="kv-a">${escapeHtml(r.r2_partner)}</div></div>
+        <div class="kv-item"><div class="kv-q">R3. 身体旧伤与发力限制</div><div class="kv-a">${escapeHtml((r.r3_injuries || []).join("；"))}${r.r3_note ? " ｜ 补充：" + escapeHtml(r.r3_note) : ""}</div></div>
+        <div class="kv-item"><div class="kv-q">R4. 心理顾虑与避讳</div><div class="kv-a">${escapeHtml(r.r4_concerns || "无")}</div></div>
+        <div class="kv-item"><div class="kv-q">R5. 最想练出的感觉</div><div class="kv-a">${escapeHtml((r.r5_target_feelings || []).join("；"))}</div></div>
+        <div class="kv-item"><div class="kv-q">R6. 打算学到什么程度</div><div class="kv-a">${escapeHtml(r.r6_goal_depth)}</div></div>
+        <div class="kv-item"><div class="kv-q">R7. 主要使用场合</div><div class="kv-a">${escapeHtml((r.r7_scenarios || []).join("；"))}${r.r7_note ? " ｜ 备注：" + escapeHtml(r.r7_note) : ""}</div></div>
+        <div class="kv-item"><div class="kv-q">R8. 对痛感和不适的看法</div><div class="kv-a">${escapeHtml(r.r8_pain_stance)}</div></div>
+        <div class="kv-item"><div class="kv-q">R9. 学法与施绳节奏</div><div class="kv-a">${escapeHtml(r.r9_pace)}</div></div>
+        <div class="kv-item"><div class="kv-q">R10. 事后 Drop 处理态度</div><div class="kv-a">${escapeHtml(r.r10_aftercare)}</div></div>
+        <div class="kv-item"><div class="kv-q">R11. 绳子与安全剪刀</div><div class="kv-a">${escapeHtml(r.r11_equipment)}${r.r11_note ? " ｜ 详情：" + escapeHtml(r.r11_note) : ""}</div></div>
+      `;
+      }
+
+      function buildBunnyRawHtml(b) {
+        return `
+        <div style="margin-top:8px; font-weight:700; color:var(--bunny-color); font-size:0.9rem;">▼ 三、被缚者（Bunny / 模特）填写明细</div>
+        <div class="kv-item"><div class="kv-q">B1. 被绑经验</div><div class="kv-a">${escapeHtml(b.b1_experience)}</div></div>
+        <div class="kv-item"><div class="kv-q">B2. 上课目的</div><div class="kv-a">${escapeHtml(b.b2_purpose)}</div></div>
+        <div class="kv-item"><div class="kv-q">B3. 身体旧伤与特殊情况</div><div class="kv-a">${escapeHtml((b.b3_injuries || []).join("；"))}${b.b3_note ? " ｜ 补充：" + escapeHtml(b.b3_note) : ""}</div></div>
+        <div class="kv-item"><div class="kv-q">B4. 活动度与耐疼度</div><div class="kv-a">活动度：${escapeHtml(b.b4_flexibility)} ｜ 耐疼度：${escapeHtml(b.b4_pain_tolerance)}</div></div>
+        <div class="kv-item"><div class="kv-q">B5. 心理或身体雷区</div><div class="kv-a">${escapeHtml(b.b5_taboos || "无")}</div></div>
+        <div class="kv-item"><div class="kv-q">B6. 最吸引的状态</div><div class="kv-a">${escapeHtml((b.b6_attractions || []).join("；"))}</div></div>
+        <div class="kv-item"><div class="kv-q">B7. 最想学明白什么</div><div class="kv-a">${escapeHtml(b.b7_learning_focus)}</div></div>
+        <div class="kv-item"><div class="kv-q">B8. 以后想在什么场合被绑</div><div class="kv-a">${escapeHtml((b.b8_scenarios || []).join("；"))}${b.b8_note ? " ｜ 备注：" + escapeHtml(b.b8_note) : ""}</div></div>
+        <div class="kv-item"><div class="kv-q">B9. 疼痛底线</div><div class="kv-a">${escapeHtml(b.b9_pain_bottomline)}</div></div>
+        <div class="kv-item"><div class="kv-q">B10. 习惯节奏</div><div class="kv-a">${escapeHtml(b.b10_pace)}</div></div>
+        <div class="kv-item"><div class="kv-q">B11. 情绪与 Drop 态度</div><div class="kv-a">${escapeHtml(b.b11_emotion_drop)}</div></div>
+        <div class="kv-item"><div class="kv-q">B12. 皮肤对绳子材质敏感度</div><div class="kv-a">${escapeHtml(b.b12_skin_sensitivity)}</div></div>
+      `;
+      }
+
+      function generateWechatScript(row) {
+        const r = row.rigger_profile;
+        const b = row.bunny_profile;
+        const name = row.nickname || "你";
+
+        let partnerLine = "1. 实操安排：这轮课我们先按约好的单人/局部手感测试节奏来走，怎么舒服怎么来；";
+        if (r && (r.r2_partner || "").includes("有固定搭档")) {
+          partnerLine = "1. 实操人员：因为你带固定搭档来，麻烦让搭档本人也抽空填一下【被缚者】那份问卷，这样我能更细致地兼顾到你们两个人的舒适度；";
+        } else if (r && (r.r2_partner || "").includes("助教")) {
+          partnerLine = "1. 实操人员：因为需要配合助教/模特，我这边挑好合适人选后，会把模特的出场费/车马费和对方的身体偏好提前发你确认，大家都觉得舒服再约时间；";
+        } else if (r && (r.r2_partner || "").includes("自缚")) {
+          partnerLine = "1. 实操人员：前两节课我们先用自缚/教具把力学和手感跑顺，自己绑自己最容易体会哪里舒服；";
+        }
+
+        let styleLine = "2. 风格预期：我平时带课注重“解剖安全 + 力学顺手 + 呼吸节奏感”，不会为了勉强凹造型让你难受；";
+        if ((r && (r.r8_pain_stance || "").includes("排斥")) || (b && (b.b9_pain_bottomline || "").includes("温和、无痛"))) {
+          styleLine = "2. 风格预期：看你问卷里目前偏好温和、无痛的捆绑体验。放心，前面完全会按你舒服、舒展的节奏来带（我自己平时偏向日式责绳节奏，那部分等你以后真的有兴趣了我们再聊，不勉强）；";
+        }
+
+        return [
+          `${name}你好，你的课前问卷我仔细看过了！正式约上课时间前，咱们先在微信上轻轻对齐这 4 件事：`,
+          ``,
+          partnerLine,
+          styleLine,
+          `3. 穿衣和随身物：上课那天穿贴身、弹性好、没有硬拉链和金属扣的衣服（比如瑜伽服、棉质紧身衣裤）会舒服很多；提前修一下指甲，摘掉戒指、手表、项链和硬质发饰；`,
+          `4. 随时沟通的规矩：课前我们会定好安全词和敲击暗号。课上任何时候，哪怕只是觉得有一点紧、或者想微调半圈位置，随时直接告诉我，调整到你最舒服的状态是我们最看重的。`,
+          ``,
+          `你这边看下没问题的话，咱们就可以一起约具体上课时间啦。`
+        ].join("\n");
+      }
+
+      function appendQuickTag(tag) {
+        const input = document.getElementById("editMentorTags");
+        const current = input.value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+        if (!current.includes(tag)) {
+          current.push(tag);
+          input.value = current.join(", ");
+        }
+      }
+
+      async function saveMentorAnalysis(id) {
+        const btn = document.getElementById("saveMentorBtn");
+        const status = document.getElementById("editMentorStatus").value;
+        const riskLevel = document.getElementById("editRiskLevel").value;
+        const rawTags = document.getElementById("editMentorTags").value;
+        const tagsArray = rawTags.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+
+        const freeNotes = document.getElementById("editMentorNotes").value;
+        const cal = {
+          bias: document.getElementById("calBias").value,
+          physical: document.getElementById("calPhysical").value.trim(),
+          comfort: document.getElementById("calComfort").value.trim(),
+          tech: document.getElementById("calTech").value.trim(),
+          progress: document.getElementById("calProgress").value.trim()
+        };
+        const packedNotes = packMentorNotes(freeNotes, cal);
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 保存中...';
+
+        try {
+          const { data: updated, error } = await _supabase.rpc("update_ooo_mentor_analysis", {
+            input_pass: currentAdminPass,
+            consultation_id: id,
+            p_mentor_status: status,
+            p_risk_level: riskLevel,
+            p_mentor_tags: tagsArray,
+            p_mentor_notes: packedNotes
+          });
+          if (error) throw error;
+
+          const idx = allRecords.findIndex(r => r.id === id);
+          if (idx !== -1 && updated) {
+            allRecords[idx] = { ...updated, _analysis: analyzeStudent(updated) };
+          }
+          refreshAllViews();
+          showToast("✅ 导师分析与舒适区档案已保存到云端！");
+        } catch (err) {
+          console.error(err);
+          alert("保存失败：" + (err.message || "请求异常"));
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-save"></i> 保存导师分析与舒适区到云端';
+        }
+      }
+
+      function closeModal() {
+        document.getElementById("detailModal").style.display = "none";
+        activeRecordId = null;
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeModal();
+      });
+
+      // ==================== Tab 2: 双人配对磨合台 + 关照要点与话术 ====================
+      function populatePairingSelectors() {
+        const rSel = document.getElementById("pairRiggerSelect");
+        const bSel = document.getElementById("pairBunnySelect");
+
+        const prevR = rSel.value;
+        const prevB = bSel.value;
+
+        const riggers = allRecords.filter(x => x.role === "rigger" || x.role === "switch");
+        const bunnies = allRecords.filter(x => x.role === "bunny" || x.role === "switch");
+
+        rSel.innerHTML = `<option value="">-- 请选择一位缚手或双向学员（共 ${riggers.length} 人）--</option>` +
+          riggers.map(x => `<option value="${x.id}">${escapeHtml(x.nickname)} [${ROLE_LABELS[x.role]}] (${new Date(x.created_at).toLocaleDateString("zh-CN")})</option>`).join("");
+
+        bSel.innerHTML = `<option value="">-- 请选择一位被缚者、模特或双向（共 ${bunnies.length} 人）--</option>` +
+          bunnies.map(x => `<option value="${x.id}">${escapeHtml(x.nickname)} [${ROLE_LABELS[x.role]}] (${new Date(x.created_at).toLocaleDateString("zh-CN")})</option>`).join("");
+
+        if (prevR && riggers.some(x => x.id === prevR)) rSel.value = prevR;
+        if (prevB && bunnies.some(x => x.id === prevB)) bSel.value = prevB;
+
+        renderCandidatePool();
+        runPairingAnalysis();
+      }
+
+      function onRiggerSelectChange() {
+        renderCandidatePool();
+        runPairingAnalysis();
+      }
+
+      function scorePairCompatibility(rRow, bRow) {
+        const r = rRow.rigger_profile;
+        const b = bRow.bunny_profile;
+        let score = 100;
+        const notes = [];
+
+        const rWantsPain = (r.r8_pain_stance || "").includes("精准制造");
+        const rRejectsPain = (r.r8_pain_stance || "").includes("排斥");
+        const bWantsPain = (b.b9_pain_bottomline || "").includes("冲着这个来");
+        const bOnlyMild = (b.b9_pain_bottomline || "").includes("温和、无痛");
+        const bSensitive = (b.b4_pain_tolerance || "").includes("非常敏感");
+
+        if (rWantsPain && bOnlyMild) { score -= 40; notes.push("痛感需照顾温和"); }
+        else if (rWantsPain && bSensitive) { score -= 20; notes.push("需轻柔起手"); }
+        if (rRejectsPain && bWantsPain) { score -= 18; notes.push("施绳偏温和"); }
+
+        const rSlow = (r.r9_pace || "").includes("慢一点");
+        const bSlow = (b.b10_pace || "").includes("慢一点");
+        if (rSlow !== bSlow) { score -= 10; notes.push("节奏需磨合"); }
+
+        const rNoCare = (r.r10_aftercare || "").includes("不想牵扯");
+        const bNeedsCare = (b.b11_emotion_drop || "").includes("安抚方式") || (b.b11_emotion_drop || "").includes("讲明白");
+        if (rNoCare && bNeedsCare) { score -= 25; notes.push("善后由导师兜底"); }
+
+        if (bRow.has_injury_flag) { score -= 10; notes.push("需照护旧伤"); }
+
+        return { score: Math.max(0, score), summary: notes.length ? notes.join("·") : "天然默契度高" };
+      }
+
+      function renderCandidatePool() {
+        const rId = document.getElementById("pairRiggerSelect").value;
+        const currentBId = document.getElementById("pairBunnySelect").value;
+        const poolEl = document.getElementById("candidatePool");
+
+        if (!rId) {
+          poolEl.style.display = "none";
+          return;
+        }
+
+        const rRow = allRecords.find(x => x.id === rId);
+        const candidates = allRecords.filter(x => (x.role === "bunny" || x.role === "switch") && x.id !== rId);
+        if (!rRow || candidates.length === 0) {
+          poolEl.style.display = "none";
+          return;
+        }
+
+        const ranked = candidates
+          .map(bRow => ({ bRow, ...scorePairCompatibility(rRow, bRow) }))
+          .sort((a, b) => b.score - a.score);
+
+        poolEl.style.display = "block";
+        poolEl.innerHTML = `
+        <div class="candidate-pool-title">
+          <i class="fas fa-magic" style="color: var(--primary);"></i> 为【${escapeHtml(rRow.nickname)}】整理的库内被缚方/模特契合参考（点击快速搭配）：
+        </div>
+        <div class="candidate-chips">
+          ${ranked.map(item => {
+          const pillCls = item.score >= 80 ? "pill-green" : item.score >= 55 ? "pill-amber" : "pill-rose";
+          const isSel = item.bRow.id === currentBId;
+          return `
+              <div class="candidate-chip ${isSel ? "selected-model" : ""}" onclick="pickCandidateModel('${item.bRow.id}')">
+                <strong>${escapeHtml(item.bRow.nickname)}</strong>
+                <span class="pill ${pillCls}">${item.score}分 · ${item.summary}</span>
+              </div>
+            `;
+        }).join("")}
+        </div>
+      `;
+      }
+
+      function pickCandidateModel(bId) {
+        document.getElementById("pairBunnySelect").value = bId;
+        renderCandidatePool();
+        runPairingAnalysis();
+      }
+
+      function jumpToPairingWith(id) {
+        const row = allRecords.find(x => x.id === id);
+        if (!row) return;
+        closeModal();
+
+        const tabBtn = document.querySelectorAll(".nav-tab")[1];
+        switchTab("tabPairing", tabBtn);
+
+        if (row.role === "bunny") {
+          document.getElementById("pairBunnySelect").value = id;
+        } else {
+          document.getElementById("pairRiggerSelect").value = id;
+        }
+        renderCandidatePool();
+        runPairingAnalysis();
+      }
+
+      function generateDualModeCareAndScripts(rRow, bRow, ctx) {
+        const r = rRow.rigger_profile;
+        const b = bRow.bunny_profile;
+        const isFixedPartner = (r.r2_partner || "").includes("有固定搭档") || (b.b2_purpose || "").includes("有固定搭档");
+        const carePoints = [];
+
+        carePoints.push({
+          title: "🔒 问卷隐私不透底原则",
+          detail: "两份问卷独立填写，现场切勿直接念出任一方的私密顾虑或底线原文；请由导师以“教学标准流程”的名义，自然把两人的边界融合到拉力基准与走线安排里，保护双方体面。"
+        });
+
+        if (isFixedPartner) {
+          carePoints.push({
+            title: "🤝 固定伴侣/搭档：破除“怕扫兴而硬扛”的心理",
+            detail: "熟人同场最容易出现被缚方怕扫兴而忍疼、或喊停后产生愧疚感。开场需帮双方定调：被缚方的每一次出声微调，都是在帮缚手长出真正不伤人的手感，是莫大的配合，绝不是拖后腿。"
+          });
+        } else {
+          carePoints.push({
+            title: "🌿 临时配对（学员 × 模特/助教）：破冰与互相尊重",
+            detail: `施绳方【${rRow.nickname}】与【${bRow.nickname}】属于临时配合，初见面容易拘谨或把对方当纯练习工具。开场由导师主持简短破冰，先对齐可碰触区域、报数方式与叫停暗号，让双方都放得开、被尊重。`
+          });
+        }
+
+        if (ctx.rNew || (r.r4_concerns && r.r4_concerns !== "无" && r.r4_concerns !== "没有")) {
+          carePoints.push({
+            title: "👀 引导缚手“抬头看人”并接住挫败感",
+            detail: "新手或有顾虑的缚手一紧张容易低头死盯绳结，忽略搭档微表情。课上多提醒 TA 每绕两圈抬头看一眼呼吸与指尖；绑滑了或被喊停时，及时安抚其别慌，把调整变成常态互动。"
+          });
+        }
+
+        if (ctx.painDiff || ctx.bStiff || ctx.bShoulderInjury) {
+          carePoints.push({
+            title: "🌸 保护敏感度与弹性磨合节奏",
+            detail: "实操中多用“微调半圈再问一句感受”来替代一次性拉死；哪怕被缚方表示“还能忍”，只要导师观察到呼吸变浅或肩颈耸起，就主动介入引导呼气下沉或放宽间距。"
+          });
+        }
+
+        carePoints.push({
+          title: "🍵 解绳后前 10 分钟：先安顿人，再复盘技术",
+          detail: "刚解绳时被缚方可能还在余韵或轻微情绪波动中，而缚手容易兴奋地急着问结怎么打。请务必按住技术复盘，先引导缚手递温水、陪搭档喘口气回稳、聊聊刚才最舒服的瞬间，人缓过来了再聊结构。"
+        });
+
+        const dualWechatScript = [
+          `${rRow.nickname}、${bRow.nickname}你们好，这节课我们一起配合来练！正式碰面之前，在微信上先和你们俩同步 4 件小事，帮大家上课时都更轻松：`,
+          ``,
+          `1. 各自的角色心态：今天不是来考试的，绑的过程里肯定会不断试错、调松紧。被缚的一方有任何一点觉得紧、麻或者姿势别扭，千万别不好意思怕扫兴，随时出声调整——你的真实反馈才是帮绳手进步最快的方式；`,
+          `2. 穿着与随身准备：两人都穿贴身、弹性好、没有硬金属扣和拉链的衣服（瑜伽服/棉质紧身运动服最佳），提前修剪一下指甲，摘掉戒指、手表、项链和尖锐发饰；`,
+          `3. 现场步调与边界：课上我会根据你们两个人的身形和柔韧状态来微调体位和绳子松紧，不勉强凹标准造型，一切以安全、舒服、双方都能享受为主；`,
+          `4. 收尾预留时间：下课前会留出 15–20 分钟喝水舒缓和复盘，不急着赶场，大家把节奏放慢下来。`,
+          ``,
+          `两边看下没问题的话，咱们就按约好的时间见啦！`
+        ].join("\n");
+
+        const extraDynamicTip = (ctx.bStiff || ctx.bShoulderInjury)
+          ? `另外今天碰到需要向后背手或局部拉伸的动作时，我们不追求一步到位的高难度角度，从低一点、宽一点的位置配合呼吸慢慢试，舒服最重要。`
+          : (ctx.painDiff
+            ? `另外你们俩平时喜欢的力度节奏可能略有不同，今天咱们就用“1~10 分紧度报数”来找一个你们俩都觉得既稳妥又享受的中间位置。`
+            : `今天咱们重点就是边绑边聊感受，找到让两人都觉得安稳顺手的互动节奏。`);
+
+        const dualOpeningScript = [
+          `“正式拿绳子之前，咱们先花一分钟定好今天三个小规矩，这样你们俩配合起来都会特别省心：`,
+          `第一，今天【${bRow.nickname}】拥有最高优先级的话语权和‘一票微调权’。任何时候哪怕只是觉得手腕有点别扭、勒得有点过、或者心里突然想歇一下，直接出声或者按咱们定好的暗号拍两下。不要觉得不好意思或者怕打断节奏——你及时说出来，其实是在帮【${rRow.nickname}】练出真正懂人体、不伤人的好手感。`,
+          `第二，【${rRow.nickname}】在拿绳子的时候记住：结打得漂不漂亮是排第二位的，排第一位的是每缠两圈都要抬头看一眼对面的人——看一眼呼吸顺不顺、问一句‘这里几分紧、舒服吗’。绑滑了、解开重来太正常了，别慌也别着急。`,
+          `第三，${extraDynamicTip}`,
+          `待会儿结束解开绳子后，咱们先不急着讨论技术对错，先坐着喝口温水缓一缓，人完全松下来了再复盘。准备好了咱们就开始！”`
+        ].join("\n\n");
+
+        return { carePoints, dualWechatScript, dualOpeningScript };
+      }
+
+      function runPairingAnalysis() {
+        const rId = document.getElementById("pairRiggerSelect").value;
+        const bId = document.getElementById("pairBunnySelect").value;
+        const container = document.getElementById("pairingResultContainer");
+
+        if (!rId || !bId) {
+          container.innerHTML = `
+          <div style="text-align: center; padding: 40px 20px; color: #94a3b8; background: #f8fafc; border-radius: 12px; border: 1px dashed #cbd5e1;">
+            请继续选择另一侧的对象，即可实时生成双人磨合方案、弹性调整指南、现场关照要点与配套话术
+          </div>`;
+          return;
+        }
+
+        const rRow = allRecords.find(x => x.id === rId);
+        const bRow = allRecords.find(x => x.id === bId);
+        if (!rRow || !bRow || !rRow.rigger_profile || !bRow.bunny_profile) return;
+
+        const r = rRow.rigger_profile;
+        const b = bRow.bunny_profile;
+        const pairAlerts = [];
+
+        if (rId === bId) {
+          pairAlerts.push({ level: "info", title: "同一位双向学员内部对照", detail: "当前两侧选的是同一个人，以下对照相当于该学员内部两重角色的衔接评估。" });
+        }
+
+        const rNew = (r.r1_level || "").includes("零基础") || (r.r1_level || "").includes("一两个基础结");
+        const bNew = (b.b1_experience || "").includes("从来没试过") || (b.b1_experience || "").includes("几次温和");
+        const rWantsPain = (r.r8_pain_stance || "").includes("精准制造");
+        const rRejectsPain = (r.r8_pain_stance || "").includes("排斥");
+        const bWantsPain = (b.b9_pain_bottomline || "").includes("冲着这个来");
+        const bOnlyMild = (b.b9_pain_bottomline || "").includes("温和、无痛");
+        const bSensitive = (b.b4_pain_tolerance || "").includes("非常敏感");
+
+        let painDiff = false;
+        if (rWantsPain && (bOnlyMild || bSensitive)) {
+          painDiff = true;
+          pairAlerts.push({
+            level: "care",
+            title: "💛 痛感温差磨合建议（以照顾被缚方舒适度为基准）",
+            detail: `施绳方【${rRow.nickname}】想练习压迫感，而被缚方【${bRow.nickname}】目前“${b.b9_pain_bottomline}”（耐疼度：${b.b4_pain_tolerance}）。其实依然很好配合：让施绳方专注于“精准定位与稳定张力”，拉力控制在让被缚方觉得“紧实有包裹感但不难受”的甜区里，双方都能练得尽兴。`
+          });
+        } else if (rRejectsPain && bWantsPain) {
+          painDiff = true;
+          pairAlerts.push({
+            level: "tune",
+            title: "⚡ 痛感预期差异（施绳偏温和 × 被缚向往深度张力）",
+            detail: `施绳方【${rRow.nickname}】偏爱温和无痛，而被缚方【${bRow.nickname}】期待挑战一点痛感。课上可以温和沟通好：今天以流畅的包裹和结构练习为主，也可以在被缚方觉得意犹未尽时，由导师示范如何用“静置留白”自然增加心理张力（不靠蛮力生勒）。`
+          });
+        }
+
+        const rSlow = (r.r9_pace || "").includes("慢一点");
+        const bSlow = (b.b10_pace || "").includes("慢一点");
+        const paceDiff = rSlow !== bSlow;
+        if (paceDiff) {
+          pairAlerts.push({
+            level: "tune",
+            title: "⏱️ 节奏差异磨合（用呼吸找回同频）",
+            detail: `施绳方偏向「${r.r9_pace}」，而被缚方习惯「${b.b10_pace}」。不需要谁完全迎合谁：实操中每隔两圈让两人一起深呼吸一次，既帮急性子慢下来体会手感，也让慢热的一方觉得时间过得饱满有安全感。`
+          });
+        }
+
+        const rScen = Array.isArray(r.r7_scenarios) ? r.r7_scenarios : [];
+        const bScen = Array.isArray(b.b8_scenarios) ? b.b8_scenarios : [];
+        const rExternal = rScen.some(s => s.includes("拍") || s.includes("表演"));
+        const bExternal = bScen.some(s => s.includes("摄影") || s.includes("表演"));
+        const scenDiff = rExternal !== bExternal;
+        if (scenDiff) {
+          pairAlerts.push({
+            level: "info",
+            title: "🎯 场合预期小差异",
+            detail: `一方侧重出片线条，一方侧重私密体感，课前说好这节课各自最想带走的收获，就能兼顾得很好。`
+          });
+        }
+
+        const rNoCare = (r.r10_aftercare || "").includes("不想牵扯");
+        const bNeedsCare = (b.b11_emotion_drop || "").includes("安抚方式") || (b.b11_emotion_drop || "").includes("讲明白");
+        const careDiff = rNoCare && bNeedsCare;
+        if (careDiff) {
+          pairAlerts.push({
+            level: "care",
+            title: "💛 善后关怀分工提醒（R10 vs B11）",
+            detail: `被缚方【${bRow.nickname}】很看重事后回稳安抚，而施绳方【${rRow.nickname}】暂时不习惯牵扯太多情绪安抚。如果两人是搭档，可以温柔引导施绳方先从递温水、静坐陪伴这些简单动作做起；如果是导师约来的模特，下课 20 分钟温情收尾由导师亲自陪伴兜底！`
+          });
+        }
+
+        const rInj = (r.r3_injuries || []).filter(x => x !== "均无上述情况");
+        const bInj = (b.b3_injuries || []).filter(x => x !== "都没有");
+        const bShoulderInjury = bInj.some(x => x.includes("肩袖") || x.includes("脱臼"));
+        const bStiff = (b.b4_flexibility || "").includes("偏僵硬");
+
+        const boundaryItems = [];
+        const adjustItems = [];
+        const enjoyItems = [];
+
+        if (bInj.some(x => x.includes("哮喘") || x.includes("心脏") || x.includes("低血糖"))) {
+          boundaryItems.push("呼吸/心血管/低血糖关怀：胸廓走线留出顺畅呼吸余量，桌面备好温水与糖果");
+        }
+        if (bInj.some(x => x.includes("颈椎") || x.includes("腰椎"))) {
+          boundaryItems.push("保护颈腰椎：避开脊柱强受压与硬性反弓，用靠垫温柔承托身体");
+        }
+        if (r.r4_concerns && (r.r4_concerns.includes("胸") || r.r4_concerns.includes("胯") || r.r4_concerns.includes("脖子"))) {
+          boundaryItems.push(`尊重施绳方避讳部位（${r.r4_concerns}），走线主动绕开`);
+        }
+        if (b.b5_taboos && b.b5_taboos !== "无" && b.b5_taboos !== "没有") {
+          boundaryItems.push(`尊重并守护被缚方明确边界（${b.b5_taboos}），不触碰雷区`);
+        }
+        if (boundaryItems.length === 0) {
+          boundaryItems.push("暂无特定器官或心理禁区限制，保持常规的末梢血色与呼吸观察即可");
+        }
+
+        if (bShoulderInjury) {
+          adjustItems.push("肩关节曾有旧伤/脱臼史：做后手等动作前先问清哪一侧/哪个角度舒服，可从低位宽距后手、坐姿减负或前臂替代入手，不勉强高位贴背");
+        } else if (bStiff) {
+          adjustItems.push("柔韧度偏紧一样可以玩后手缚：调整为【腰际低位 + 放宽双手间距】，配合开场肩颈热身与呼气慢慢下沉，双方磨合出既安全又有包裹感的角度");
+        }
+        if ((b.b12_skin_sensitivity || "").includes("嫩或敏感")) {
+          adjustItems.push("皮肤娇嫩：换用煮洗打蜡的软麻绳或棉绳，抽绳起手放慢，兼顾摩擦力与肤感");
+        }
+        if (bInj.some(x => x.includes("腕管") || x.includes("神经")) || rExternal || bExternal) {
+          adjustItems.push("防手麻/静态摆拍：设个 3~5 分钟小提醒，抽空搓搓手心做个局部减压再继续");
+        }
+        if (painDiff) {
+          adjustItems.push("痛感磨合甜区：由被缚方报出“1~10 分紧度”，锁定在双方都觉得舒服安全的 4~6 分紧实感上反复练习");
+        }
+        if (rInj.some(x => x.includes("腰椎") || x.includes("久跪"))) {
+          adjustItems.push("施绳方久跪容易累：直接配矮凳或厚跪垫，坐着绑同样稳当优雅");
+        }
+        if (adjustItems.length === 0) {
+          adjustItems.push("两人身体适应度都很好，可以从低拉力起步，边微调半圈张力边交流感受");
+        }
+
+        enjoyItems.push("坐姿前臂单双柱力学校准（零负担、一学就会，最容易帮两人建立第一次默契）");
+        enjoyItems.push(rNew ? "靠垫支撑下的温和胸廓/大腿包裹，配合慢呼吸同步，让彼此都彻底放松下来" : "低位宽距后手或地面胸缚磨合（边绑边聊松紧感受，练完留 15 分钟喝温水复盘）");
+        if (bRow._analysis.comfortZone) {
+          enjoyItems.push(`参考 TA 过往实测舒适区：「${bRow._analysis.comfortZone}」`);
+        }
+
+        let companionMode = "🤝 节点照应型";
+        let companionClass = "alert-tune";
+        let companionDetail = "让施绳方连贯走完一个结构单元，在锁定节点和准备留白前，导师轻声介入帮两人复核一下体感与血运。";
+
+        if ((rNew && bNew) || painDiff || bRow.has_injury_flag || bRow.has_taboo_flag || bRow.risk_level === "high") {
+          companionMode = "🌸 贴身护航型";
+          companionClass = "alert-care";
+          companionDetail = "因为包含初体验组合、预期磨合或需要照护的身体/心理边界，导师全程在旁温柔护航：帮新手把关每一步拉力，并引导两人及时沟通感受，让双方都能安心放松地享受过程。";
+        } else if (!rNew && !bNew && !painDiff && !careDiff) {
+          companionMode = "🌿 留白信任型";
+          companionClass = "alert-ok";
+          companionDetail = "双方基础与默契度都很稳，导师退后一步把空间留给两人自己交互呼吸与节奏，整段练完后再一起复盘细节与感受。";
+        }
+
+        const dualKit = generateDualModeCareAndScripts(rRow, bRow, {
+          rNew, bNew, painDiff, paceDiff, careDiff, bStiff, bShoulderInjury
+        });
+
+        const combinedSafetyText = [
+          `【本节课双人磨合与关怀备忘】`,
+          `施绳方：${rRow.nickname}（${r.r1_level}）`,
+          `被缚方：${bRow.nickname}（${b.b1_experience}）`,
+          `课堂陪伴模式：${companionMode}`,
+          ``,
+          `1. 🛡️ 需温柔守护的边界：`,
+          ...boundaryItems.map(x => `   - ${x}`),
+          `2. 🔧 可通过手法调整解锁的空间：`,
+          ...adjustItems.map(x => `   - ${x}`),
+          `3. 🌸 容易让双方都舒服享受的切入点：`,
+          ...enjoyItems.map(x => `   - ${x}`),
+          `4. 双方磨合提醒：`,
+          pairAlerts.length > 0 ? pairAlerts.map(p => `   - ${p.title}：${p.detail}`).join("\n") : `   - 双方整体节奏、痛感与期待非常合拍！`,
+          `5. 现场关照要点：`,
+          ...dualKit.carePoints.map(cp => `   - ${cp.title}`)
+        ].join("\n");
+
+        container.innerHTML = `
+        <div class="section-box">
+          <div class="section-box-title">
+            <span><i class="fas fa-heart" style="color: #e11d48;"></i> 双人磨合分析：${escapeHtml(rRow.nickname)} × ${escapeHtml(bRow.nickname)}</span>
+            <button class="btn btn-success" style="padding: 6px 12px; font-size: 0.82rem;" onclick="copyTextById('pairMemoBox')">
+              <i class="fas fa-copy"></i> 复制双人磨合备忘
+            </button>
+          </div>
+
+          <div class="alert-item ${companionClass}" style="margin-bottom: 12px;">
+            <div class="alert-title">建议课堂陪伴模式：${companionMode}</div>
+            <div>${companionDetail}</div>
+          </div>
+
+          ${pairAlerts.length > 0
+            ? pairAlerts.map(al => `<div class="alert-item alert-${al.level}"><div class="alert-title">${escapeHtml(al.title)}</div><div>${escapeHtml(al.detail)}</div></div>`).join("")
+            : `<div class="alert-item alert-ok"><div class="alert-title">✅ 双方核心预期非常合拍</div><div>痛感底线、节奏习惯与善后期待整体一致，很适合一起愉快探索！</div></div>`
+          }
+        </div>
+
+        <!-- 三栏弹性磨合指南 -->
+        <div class="section-box">
+          <div class="section-box-title">
+            <span><i class="fas fa-sliders-h" style="color: var(--primary);"></i> 因人而异 · 体位与实操弹性调整指南</span>
+          </div>
+          <div class="guide-grid">
+            <div class="guide-col guide-boundary">
+              <h4>🛡️ 需温柔守护的边界</h4>
+              <ul>${boundaryItems.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+            </div>
+            <div class="guide-col guide-adjust">
+              <h4>🔧 可调整解锁的体验</h4>
+              <ul>${adjustItems.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+            </div>
+            <div class="guide-col guide-enjoy">
+              <h4>🌸 舒服享受的切入点</h4>
+              <ul>${enjoyItems.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 双人配合模式：导师现场特别关照要点 -->
+        <div class="section-box">
+          <div class="section-box-title">
+            <span><i class="fas fa-hands-helping" style="color: var(--primary);"></i> 双人配合模式 · 导师现场特别关照要点</span>
+          </div>
+          ${dualKit.carePoints.map(cp => `
+            <div class="alert-item alert-info">
+              <div class="alert-title">${escapeHtml(cp.title)}</div>
+              <div>${escapeHtml(cp.detail)}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- 双人配合模式：实用话术（微信沟通 + 现场开场口播） -->
+        <div class="section-box">
+          <div class="section-box-title">
+            <span><i class="fab fa-weixin" style="color: #10b981;"></i> 双人模式实用话术（课前微信同步 + 现场开场定调）</span>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.88rem; color:#1e293b;">① 课前微信双人同步话术（发群或分别微调发送）</strong>
+              <button class="btn btn-success btn-sm" onclick="copyTextById('dualWechatBox')">
+                <i class="fas fa-copy"></i> 复制微信话术
+              </button>
+            </div>
+            <div class="script-preview" id="dualWechatBox">${escapeHtml(dualKit.dualWechatScript)}</div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.88rem; color:#1e293b;">② 现场开场 1 分钟“破冰与定调”口播话术（当面说给两人听）</strong>
+              <button class="btn btn-primary btn-sm" onclick="copyTextById('dualOpeningBox')">
+                <i class="fas fa-copy"></i> 复制开场口播
+              </button>
+            </div>
+            <div class="script-preview" id="dualOpeningBox" style="background:#faf5ff; border-color:#ddd6fe;">${escapeHtml(dualKit.dualOpeningScript)}</div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-box-title">
+            <span><i class="fas fa-columns"></i> 双人 5 大关键维度并排对照</span>
+          </div>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width:120px;">对比维度</th>
+                <th>施绳方：${escapeHtml(rRow.nickname)}</th>
+                <th>被缚方：${escapeHtml(bRow.nickname)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="${painDiff ? "row-diff" : ""}">
+                <td><strong>痛感与耐受</strong>${painDiff ? '<br><span class="pill pill-amber">需找甜区</span>' : ""}</td>
+                <td>${escapeHtml(r.r8_pain_stance)}</td>
+                <td>底线：${escapeHtml(b.b9_pain_bottomline)}<br><span style="color:#64748b;">耐疼：${escapeHtml(b.b4_pain_tolerance)} ｜ 皮肤：${escapeHtml(b.b12_skin_sensitivity)}</span></td>
+              </tr>
+              <tr class="${paceDiff ? "row-diff" : ""}">
+                <td><strong>课堂节奏</strong>${paceDiff ? '<br><span class="pill pill-amber">节奏需磨合</span>' : ""}</td>
+                <td>${escapeHtml(r.r9_pace)}</td>
+                <td>${escapeHtml(b.b10_pace)}</td>
+              </tr>
+              <tr class="${scenDiff ? "row-diff" : ""}">
+                <td><strong>目标场合</strong></td>
+                <td>${escapeHtml(rScen.join(" / "))}</td>
+                <td>${escapeHtml(bScen.join(" / "))}</td>
+              </tr>
+              <tr class="${careDiff ? "row-diff" : ""}">
+                <td><strong>情绪/Drop 善后</strong>${careDiff ? '<br><span class="pill pill-rose">需补齐善后</span>' : ""}</td>
+                <td>${escapeHtml(r.r10_aftercare)}</td>
+                <td>${escapeHtml(b.b11_emotion_drop)}</td>
+              </tr>
+              <tr>
+                <td><strong>身形特点与界限</strong></td>
+                <td>身体：${escapeHtml(rInj.length ? rInj.join("；") : "无")}${r.r3_note ? "（" + escapeHtml(r.r3_note) + "）" : ""}<br>避讳：${escapeHtml(r.r4_concerns || "无")}</td>
+                <td>身体：${escapeHtml(bInj.length ? bInj.join("；") : "无")}${b.b3_note ? "（" + escapeHtml(b.b3_note) + "）" : ""}<br>柔韧：${escapeHtml(b.b4_flexibility)}<br>界限：<strong style="color:#be123c;">${escapeHtml(b.b5_taboos || "无")}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-box" style="display:none;">
+          <pre id="pairMemoBox">${escapeHtml(combinedSafetyText)}</pre>
+        </div>
+      `;
+      }
+
+      // ==================== Tab 3: 全局生源统计 + 暂缓归因 + C1痛点聚类 ====================
+      function renderBarCard(title, countsMap, totalDenom) {
+        const entries = Object.entries(countsMap).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0) {
+          return `<div class="section-box"><div class="section-box-title">${title}</div><div style="color:#94a3b8; font-size:0.86rem;">暂无数据</div></div>`;
+        }
+        const denom = totalDenom || entries.reduce((s, e) => s + e[1], 0) || 1;
+        return `
+        <div class="section-box">
+          <div class="section-box-title">${title}</div>
+          ${entries.map(([k, v]) => {
+          const pct = Math.round((v / denom) * 100);
+          return `
+              <div class="bar-row">
+                <div class="bar-label-line">
+                  <span>${escapeHtml(k)}</span>
+                  <span><strong>${v}</strong> 人 (${pct}%)</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+        }).join("")}
+        </div>
+      `;
+      }
+
+      function renderGlobalStats() {
+        const container = document.getElementById("statsContainer");
+        if (allRecords.length === 0) {
+          container.innerHTML = `<div style="text-align:center; padding:40px; color:#94a3b8;">暂无任何档案数据可供统计</div>`;
+          return;
+        }
+
+        const roleMap = {};
+        const statusMap = {};
+        const r1Map = {};
+        const b1Map = {};
+        const scenMap = {};
+        const c1ThemeMap = {};
+        const pausedAttributionMap = {};
+        const problems = [];
+        const questions = [];
+
+        let riggerCount = 0;
+        let bunnyCount = 0;
+        let pausedCount = 0;
+
+        allRecords.forEach(row => {
+          const rLabel = ROLE_LABELS[row.role] || row.role;
+          roleMap[rLabel] = (roleMap[rLabel] || 0) + 1;
+          statusMap[row.mentor_status] = (statusMap[row.mentor_status] || 0) + 1;
+
+          if (row.mentor_status === "暂缓") {
+            pausedCount++;
+            const tags = [...(row._analysis.shortTags || []), ...(row.mentor_tags || [])];
+            if (tags.length === 0) pausedAttributionMap["未归类/常规原因"] = (pausedAttributionMap["未归类/常规原因"] || 0) + 1;
+            else tags.forEach(t => { pausedAttributionMap[t] = (pausedAttributionMap[t] || 0) + 1; });
+          }
+
+          if (row.rigger_profile) {
+            riggerCount++;
+            const lv = (row.rigger_profile.r1_level || "未填").split("，")[0];
+            r1Map[lv] = (r1Map[lv] || 0) + 1;
+            (row.rigger_profile.r7_scenarios || []).forEach(s => {
+              const shortS = s.split("（")[0];
+              scenMap[shortS] = (scenMap[shortS] || 0) + 1;
+            });
+          }
+          if (row.bunny_profile) {
+            bunnyCount++;
+            const ex = (row.bunny_profile.b1_experience || "未填").split("，")[0];
+            b1Map[ex] = (b1Map[ex] || 0) + 1;
+            (row.bunny_profile.b8_scenarios || []).forEach(s => {
+              const shortS = s.split("（")[0];
+              scenMap[shortS] = (scenMap[shortS] || 0) + 1;
+            });
+          }
+
+          const c = row.common_profile || {};
+          if (c.c1_core_problems) {
+            problems.push({ nick: row.nickname, role: rLabel, text: c.c1_core_problems });
+            const themes = row._analysis.lessonPlan.c1Themes;
+            themes.forEach(t => { c1ThemeMap[t] = (c1ThemeMap[t] || 0) + 1; });
+          }
+          if (c.c3_questions && c.c3_questions !== "无" && c.c3_questions !== "没有") {
+            questions.push({ nick: row.nickname, role: rLabel, text: c.c3_questions });
+          }
+        });
+
+        const pausedHtml = pausedCount > 0
+          ? renderBarCard(`6. “暂缓”学员特征归因（共 ${pausedCount} 人）`, pausedAttributionMap, pausedCount)
+          : `<div class="section-box"><div class="section-box-title">6. “暂缓”学员特征归因</div><div style="color:#15803d; font-size:0.86rem;">目前暂无标记为“暂缓”的学员记录</div></div>`;
+
+        container.innerHTML = `
+        <div class="stats-grid">
+          ${renderBarCard("1. 咨询角色分布", roleMap, allRecords.length)}
+          ${renderBarCard("2. 跟进状态转化漏斗", statusMap, allRecords.length)}
+          ${renderBarCard("3. 缚手/双向施绳基础分布 (R1)", r1Map, riggerCount)}
+          ${renderBarCard("4. 被缚者/双向经验分布 (B1)", b1Map, bunnyCount)}
+          ${renderBarCard("5. C1 痛点高频主题词排行（选题/课纲参考）", c1ThemeMap, allRecords.length)}
+          ${pausedHtml}
+        </div>
+        <div class="section-box" style="margin-bottom:20px;">
+          <div class="section-box-title">7. 学习目标场合分布 (R7 + B8 汇总)</div>
+          ${Object.entries(scenMap).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+          const pct = Math.round((v / allRecords.length) * 100);
+          return `<div class="bar-row"><div class="bar-label-line"><span>${escapeHtml(k)}</span><span><strong>${v}</strong> 人 (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+        }).join("") || "<span style='color:#94a3b8;'>暂无</span>"}
+        </div>
+        <div class="stats-grid">
+          <div class="section-box">
+            <div class="section-box-title">8. 学员最想解决的核心问题汇总 (C1)</div>
+            <div class="kv-list" style="max-height: 360px; overflow-y: auto;">
+              ${problems.map(p => `<div class="kv-item"><div class="kv-q">${escapeHtml(p.nick)} · ${p.role}</div><div class="kv-a">${escapeHtml(p.text)}</div></div>`).join("") || "<span style='color:#94a3b8;'>暂无</span>"}
+            </div>
+          </div>
+          <div class="section-box">
+            <div class="section-box-title">9. 学员对课程的提问汇总 (C3)</div>
+            <div class="kv-list" style="max-height: 360px; overflow-y: auto;">
+              ${questions.map(q => `<div class="kv-item"><div class="kv-q">${escapeHtml(q.nick)} · ${q.role}</div><div class="kv-a">${escapeHtml(q.text)}</div></div>`).join("") || "<span style='color:#94a3b8;'>暂无补充提问</span>"}
+            </div>
+          </div>
+        </div>
+      `;
+      }
+
+      // ==================== 通用工具函数 ====================
+      function switchTab(tabId, btn) {
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+        document.getElementById(tabId).classList.add("active");
+        if (btn) btn.classList.add("active");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function copyTextById(elId) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const text = el.innerText || el.textContent;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast("✅ 已复制到剪贴板！");
+        } catch (err) {
+          showToast("❌ 复制失败，请手动选中复制");
+        }
+      }
+
+      function downloadModalImage(id) {
+        const row = allRecords.find(r => r.id === id);
+        const nick = row ? row.nickname : "学员";
+        const target = document.getElementById("modalCaptureArea");
+        showToast("⏳ 正在生成分析档案长图...");
+        html2canvas(target, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
+          const link = document.createElement("a");
+          link.download = `1v1导师分析档案_${nick}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        });
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toastTip");
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => { t.style.display = "none"; }, 2600);
+      }
+    </script>
+  </body>
+
+</html>

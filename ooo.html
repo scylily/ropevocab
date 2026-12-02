@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1 对 1 绳缚私教课前调查表</title>
+
+    <link rel="icon" href="image/favicon.ico" />
+    <link rel="stylesheet" crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+    <style>
+      :root {
+        --primary: #8b5cf6;
+        --primary-dark: #7c3aed;
+        --secondary: #f8fafc;
+        --text: #334155;
+        --border: #e2e8f0;
+        --danger: #ef4444;
+        --success: #10b981;
+
+        --base-color: #4a6fa5;
+        --light-color: #edf2f7;
+        --text-dark: #333;
+        --text-medium: #666;
+        --text-light: #888;
+
+        --rigger-color: #6366f1;
+        --bunny-color: #ec4899;
+        --switch-color: #8b5cf6;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Noto Sans SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+
+      body {
+        background: #f9f9f9;
+        color: var(--text-dark);
+        line-height: 1.6;
+        padding: 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+        min-height: 100vh;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      input,
+      textarea {
+        -webkit-user-select: auto;
+        user-select: auto;
+      }
+
+      .container {
+        max-width: min(92vw, 1000px);
+        margin: 0 auto;
+        background: white;
+        border-radius: clamp(0.75rem, 2vw, 1rem);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+
+      .header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        padding: clamp(1.5rem, 4vw, 2.5rem);
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: clamp(1.4rem, 4.5vw, 2.3rem);
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+      }
+
+      .header p {
+        font-size: clamp(0.88rem, 2.3vw, 1.05rem);
+        opacity: 0.92;
+        max-width: min(92%, 700px);
+        margin: 0 auto;
+        line-height: 1.5;
+      }
+
+      .status-bar {
+        display: flex;
+        background: var(--secondary);
+        padding: clamp(0.75rem, 2vw, 0.95rem) clamp(1rem, 3vw, 2rem);
+        border-bottom: 1px solid var(--border);
+        gap: clamp(0.5rem, 2vw, 1.5rem);
+        justify-content: space-around;
+        flex-wrap: wrap;
+      }
+
+      .status-item {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: #94a3b8;
+        font-size: clamp(0.8rem, 2vw, 0.95rem);
+        font-weight: 500;
+        transition: color 0.25s;
+      }
+
+      .status-item.active {
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      .status-item.done {
+        color: var(--success);
+        font-weight: 600;
+      }
+
+      .content {
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+      }
+
+      .warning-box {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-left: 5px solid #f59e0b;
+        padding: clamp(1rem, 3vw, 1.25rem);
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+      }
+
+      .warning-box h3 {
+        color: #92400e;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.05rem;
+      }
+
+      .warning-box p {
+        color: #78350f;
+        font-size: 0.92rem;
+        line-height: 1.6;
+        margin-bottom: 0.35rem;
+      }
+
+      .warning-box p:last-child {
+        margin-bottom: 0;
+      }
+
+      .info-box-soft {
+        background: #f5f3ff;
+        border-left: 4px solid var(--primary);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 14px;
+        font-size: 0.88rem;
+        color: #4c1d95;
+        line-height: 1.55;
+      }
+
+      .partner-alert-box {
+        display: none;
+        margin-top: 12px;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        border-left: 4px solid #e11d48;
+        border-radius: 8px;
+        padding: 12px 14px;
+        color: #9f1239;
+        font-size: 0.88rem;
+        font-weight: 500;
+        line-height: 1.5;
+        animation: fadeIn 0.25s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .role-intro-title {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .role-intro-title h2 {
+        font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+        color: #1e293b;
+        margin-bottom: 6px;
+      }
+
+      .role-intro-title p {
+        color: #64748b;
+        font-size: 0.92rem;
+      }
+
+      .role-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .role-card {
+        background: #ffffff;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 24px 18px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        position: relative;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      }
+
+      .role-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(139, 92, 246, 0.14);
+      }
+
+      .role-card.role-rigger:hover {
+        border-color: var(--rigger-color);
+      }
+
+      .role-card.role-bunny:hover {
+        border-color: var(--bunny-color);
+      }
+
+      .role-card.role-switch:hover {
+        border-color: var(--switch-color);
+      }
+
+      .role-icon-wrap {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        margin-bottom: 14px;
+      }
+
+      .role-rigger .role-icon-wrap {
+        background: #eef2ff;
+        color: var(--rigger-color);
+      }
+
+      .role-bunny .role-icon-wrap {
+        background: #fdf2f8;
+        color: var(--bunny-color);
+      }
+
+      .role-switch .role-icon-wrap {
+        background: #f5f3ff;
+        color: var(--switch-color);
+      }
+
+      .role-card-badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+        margin-bottom: 10px;
+      }
+
+      .role-rigger .role-card-badge {
+        background: #e0e7ff;
+        color: #4338ca;
+      }
+
+      .role-bunny .role-card-badge {
+        background: #fce7f3;
+        color: #be185d;
+      }
+
+      .role-switch .role-card-badge {
+        background: #ede9fe;
+        color: #6d28d9;
+      }
+
+      .role-card h3 {
+        font-size: 1.12rem;
+        color: #0f172a;
+        margin-bottom: 8px;
+      }
+
+      .role-card p {
+        font-size: 0.85rem;
+        color: #64748b;
+        line-height: 1.5;
+        margin-bottom: 16px;
+        flex-grow: 1;
+      }
+
+      .role-enter-btn {
+        width: 100%;
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s;
+      }
+
+      .role-rigger .role-enter-btn {
+        background: #eef2ff;
+        color: #4338ca;
+      }
+
+      .role-rigger:hover .role-enter-btn {
+        background: var(--rigger-color);
+        color: #fff;
+      }
+
+      .role-bunny .role-enter-btn {
+        background: #fdf2f8;
+        color: #be185d;
+      }
+
+      .role-bunny:hover .role-enter-btn {
+        background: var(--bunny-color);
+        color: #fff;
+      }
+
+      .role-switch .role-enter-btn {
+        background: #f5f3ff;
+        color: #6d28d9;
+      }
+
+      .role-switch:hover .role-enter-btn {
+        background: var(--switch-color);
+        color: #fff;
+      }
+
+      .active-role-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .active-role-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.95rem;
+        color: #4c1d95;
+        font-weight: 600;
+      }
+
+      .btn-switch-role {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+      }
+
+      .btn-switch-role:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .form-section {
+        margin-bottom: 2.2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px dashed var(--border);
+      }
+
+      .form-section:last-of-type {
+        border-bottom: none;
+        margin-bottom: 1rem;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin-bottom: 1.35rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 2px solid var(--border);
+      }
+
+      .section-title i {
+        color: var(--primary);
+        font-size: 1.35rem;
+      }
+
+      .section-title h2 {
+        font-size: clamp(1.15rem, 3.5vw, 1.5rem);
+        color: var(--text);
+      }
+
+      .form-group {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      .form-group.has-error {
+        border-color: #ef4444;
+        background: #fef2f2;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+      }
+
+      .form-label-g {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #1e293b;
+        font-size: clamp(0.95rem, 2.3vw, 1.05rem);
+      }
+
+      .required-star {
+        color: #ef4444;
+        margin-left: 3px;
+      }
+
+      .q-badge {
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 12px;
+        background: #ede9fe;
+        color: #6d28d9;
+        white-space: nowrap;
+      }
+
+      .form-help {
+        font-size: 0.86rem;
+        color: #64748b;
+        margin-top: 2px;
+        margin-bottom: 10px;
+        line-height: 1.5;
+      }
+
+      .input-text {
+        width: 100%;
+        padding: 12px 14px;
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.95rem;
+        background: #ffffff;
+        color: #1e293b;
+        transition: all 0.25s;
+      }
+
+      textarea.input-text {
+        min-height: 90px;
+        resize: vertical;
+        line-height: 1.55;
+      }
+
+      .input-text:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+      }
+
+      .radio-group.stack,
+      .checkbox-group.stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .radio-group.inline,
+      .checkbox-group.inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .radio-label,
+      .checkbox-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        cursor: pointer;
+        padding: 11px 14px;
+        border-radius: 10px;
+        border: 2px solid var(--border);
+        transition: all 0.2s;
+        font-size: 0.94rem;
+        line-height: 1.45;
+        background: #ffffff;
+        color: #334155;
+      }
+
+      .radio-label:hover,
+      .checkbox-label:hover {
+        border-color: var(--primary);
+        background: #faf5ff;
+      }
+
+      .radio-label:has(input:checked),
+      .checkbox-label:has(input:checked) {
+        border-color: var(--primary);
+        background: #f5f3ff;
+        color: #4c1d95;
+        font-weight: 500;
+      }
+
+      input[type="radio"],
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary);
+        margin-top: 2px;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      .sub-dimension-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-top: 10px;
+      }
+
+      .sub-dimension-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 6px;
+      }
+
+      .sub-note-wrapper {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px dashed #cbd5e1;
+      }
+
+      .sub-note-label {
+        display: block;
+        font-size: 0.84rem;
+        color: #64748b;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+
+      .quick-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .quick-chip {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .quick-chip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: #f5f3ff;
+      }
+
+      .btn-submit {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        border: none;
+        padding: 15px 28px;
+        font-size: 1.08rem;
+        font-weight: 600;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn-submit:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(139, 92, 246, 0.28);
+      }
+
+      .btn-submit:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn-action {
+        padding: 11px 22px;
+        border-radius: 10px;
+        border: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+      }
+
+      .btn-secondary {
+        background: var(--secondary);
+        color: var(--text);
+        border: 2px solid var(--border);
+      }
+
+      .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+      }
+
+      .privacy-note {
+        background: rgba(139, 92, 246, 0.06);
+        border-left: 4px solid var(--primary);
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin: 18px 0;
+        font-size: 0.88rem;
+        color: #334155;
+        line-height: 1.6;
+      }
+
+      .confirmation-page {
+        background: #ffffff;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        display: none;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+
+      .conf-header-card {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        color: #ffffff;
+        padding: 16px 20px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+      }
+
+      .conf-header-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .conf-header-title i {
+        font-size: 1.6rem;
+      }
+
+      .conf-header-title h2 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .conf-subtitle {
+        font-size: 0.82rem;
+        opacity: 0.92;
+        margin-top: 3px;
+      }
+
+      .signed-status-row {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 0.86rem;
+        color: #15803d;
+        font-weight: 600;
+      }
+
+      .risk-banner-top {
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        border-left: 4px solid #ef4444;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
+        font-size: 0.88rem;
+        color: #9f1239;
+        line-height: 1.55;
+      }
+
+      .risk-banner-title {
+        font-weight: 700;
+        color: #dc2626;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .conf-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+      }
+
+      .conf-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .conf-card-header i {
+        color: var(--primary);
+        font-size: 1rem;
+      }
+
+      .conf-card-header h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+
+      .conf-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .conf-item-row {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+
+      .conf-item-q {
+        color: #64748b;
+        font-weight: 600;
+        font-size: 0.82rem;
+        margin-bottom: 3px;
+      }
+
+      .conf-item-a {
+        color: #0f172a;
+        font-weight: 600;
+        word-break: break-word;
+      }
+
+      .conf-tags-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 16px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .badge-purple {
+        background: #f3e8ff;
+        color: #7e22ce;
+        border: 1px solid #e9d5ff;
+      }
+
+      .badge-pink {
+        background: #fce7f3;
+        color: #be185d;
+        border: 1px solid #fbcfe8;
+      }
+
+      .badge-indigo {
+        background: #e0e7ff;
+        color: #4338ca;
+        border: 1px solid #c7d2fe;
+      }
+
+      .badge-green {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+      }
+
+      .badge-red {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+      }
+
+      .badge-gray {
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+      }
+
+      .footer {
+        text-align: center;
+        padding: 18px 10px 8px;
+        margin-top: 18px;
+        border-top: 1px solid #e2e8f0;
+        color: #64748b;
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+
+      #image-download-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.75);
+        z-index: 10000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      #image-download-overlay .overlay-content {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 420px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .toast-tip {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.9);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        z-index: 20000;
+        display: none;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: 10px;
+        }
+
+        .container {
+          max-width: 100%;
+        }
+
+        .role-cards-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+          flex-direction: column;
+        }
+
+        .btn-action {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .header {
+          padding: 18px 12px;
+        }
+
+        .header h1 {
+          font-size: 1.25rem;
+        }
+
+        .content {
+          padding: 16px 12px;
+        }
+
+        .form-group {
+          padding: 14px 12px;
+        }
+
+        .confirmation-page {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <div class="container" id="mainContainer">
+
+      <div class="header" id="mainHeader">
+        <h1>1 对 1 绳缚私教课前调查表</h1>
+        <p>用于课前了解您的基础、身体状况与学习预期，确保教学安全与针对性<br />所有伤病史与心理禁忌均严格保密，绝不向任何无关人员透露</p>
+      </div>
+
+      <div class="status-bar" id="statusBar">
+        <div class="status-item active" id="stepNav1">
+          <i class="fas fa-user-tag"></i>
+          <span>1. 选择学习角色</span>
+        </div>
+        <div class="status-item" id="stepNav2">
+          <i class="fas fa-clipboard-list"></i>
+          <span id="stepNav2Text">2. 专项基础与理念评估</span>
+        </div>
+        <div class="status-item" id="stepNav3">
+          <i class="fas fa-check-double"></i>
+          <span>3. 课前评估档案</span>
+        </div>
+      </div>
+
+      <!-- 视图一：初始分流页 -->
+      <div class="content" id="roleSelectionView">
+        <div class="warning-box">
+          <h3><i class="fas fa-shield-alt"></i> 填写前说明</h3>
+          <p>问卷里的伤病史和心理禁忌仅用于给你排课和做安全避险，严格保密，不会向任何无关人员透露。</p>
+          <p>请根据自己这轮 1 对 1 课程的真实想法选择下方对应角色，系统会自动为你展示需要填写的问题。</p>
+        </div>
+
+        <div class="role-intro-title">
+          <h2>这轮 1 对 1 课程，你想学哪个角色？</h2>
+          <p>请点击下方卡片进入对应问卷（如后续想更改，可随时返回重选）</p>
+        </div>
+
+        <div class="role-cards-grid">
+          <div class="role-card role-rigger" onclick="selectRole('rigger')">
+            <div class="role-icon-wrap"><i class="fas fa-hands"></i></div>
+            <span class="role-card-badge">选项 A · Rigger</span>
+            <h3>只学【缚手 / 绳手】</h3>
+            <p>我想学怎么绑人，包括基础结法、力学结构、发力控制、节奏引导与安全拆解</p>
+            <span class="role-enter-btn">进入绳手测试页 <i class="fas fa-arrow-right"></i></span>
+          </div>
+
+          <div class="role-card role-bunny" onclick="selectRole('bunny')">
+            <div class="role-icon-wrap"><i class="fas fa-feather-alt"></i></div>
+            <span class="role-card-badge">选项 B · Bunny / 模特</span>
+            <h3>只学【被缚者 / 模特】</h3>
+            <p>我想了解被绑时的呼吸配合、风险辨别与安全叫停，或练习摄影/舞台体态表现</p>
+            <span class="role-enter-btn">进入被缚测试页 <i class="fas fa-arrow-right"></i></span>
+          </div>
+
+          <div class="role-card role-switch" onclick="selectRole('switch')">
+            <div class="role-icon-wrap"><i class="fas fa-sync-alt"></i></div>
+            <span class="role-card-badge">选项 C · Switch</span>
+            <h3>【双向】都想学</h3>
+            <p>绳手技术与被缚者配合两边我都想学，系统将合并展示两部分的评估问题</p>
+            <span class="role-enter-btn">进入双向测试页 <i class="fas fa-arrow-right"></i></span>
+          </div>
+        </div>
+
+        <div id="draftNotice" style="display: none; text-align: center; margin-top: 10px;">
+          <span class="badge-pill badge-purple"><i class="fas fa-history"></i> 检测到本地有未完成的填写草稿，选择原角色可继续填写</span>
+        </div>
+      </div>
+
+      <!-- 视图二：动态问卷页 -->
+      <div class="content" id="formView" style="display: none;">
+
+        <div class="active-role-bar">
+          <div class="active-role-info">
+            <i class="fas fa-id-badge"></i>
+            <span>当前所选角色：<strong id="currentRoleDisplay">--</strong></span>
+          </div>
+          <button type="button" class="btn-switch-role" onclick="backToRoleSelection()">
+            <i class="fas fa-exchange-alt"></i> 重新选择角色
+          </button>
+        </div>
+
+        <form id="oooForm" novalidate>
+
+          <!-- 一、先确认身份 -->
+          <div class="form-section" id="sectionIdentity">
+            <div class="section-title">
+              <i class="fas fa-user-check"></i>
+              <h2>一、先确认身份（必答）</h2>
+            </div>
+
+            <div class="form-group" data-required-group="nickname">
+              <label class="form-label-g" for="nickname">
+                <span>1. 怎么称呼你 / 常用联系账号<span class="required-star">*</span></span>
+              </label>
+              <div class="form-help">方便我与你对接并对应到你的私教沟通记录</div>
+              <input class="input-text" id="nickname" name="nickname" type="text" placeholder="例如：阿蛮 / 微信：xxxxxx" />
+            </div>
+          </div>
+
+          <!-- 二、缚手（Rigger） -->
+          <div class="form-section" id="sectionRigger" style="display: none;">
+            <div class="section-title">
+              <i class="fas fa-hands"></i>
+              <h2>二、如果你要学做“缚手”（Rigger）</h2>
+            </div>
+
+            <div class="form-group" data-required-radio="r1">
+              <label class="form-label-g">
+                <span>R1. 你现在施绳到什么水平了？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="r1" value="零基础，基本没正经拿过绳子" /><span>零基础，基本没正经拿过绳子</span></label>
+                <label class="radio-label"><input type="radio" name="r1" value="会一两个基础结（比如单柱结、双柱结），自己瞎练过几次" /><span>会一两个基础结（比如单柱结、双柱结），自己瞎练过几次</span></label>
+                <label class="radio-label"><input type="radio" name="r1" value="有一定基础，能独立绑出常规的地面缚（如胸缚、TK 等）" /><span>有一定基础，能独立绑出常规的地面缚（如胸缚、TK 等）</span></label>
+                <label class="radio-label"><input type="radio" name="r1" value="地面或悬吊都绑过不少，想专门来修特定流派（如奈加流）的力学和细节" /><span>地面或悬吊都绑过不少，想专门来修特定流派（如奈加流）的力学和细节</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="r2">
+              <label class="form-label-g">
+                <span>R2. 上课的时候，你有固定搭档一起练吗？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="r2" value="有固定搭档，会和我一起来上课" /><span>有固定搭档，会和我一起来上课</span></label>
+                <label class="radio-label"><input type="radio" name="r2" value="没搭档，我想先学自缚，或者用教具练手" /><span>没搭档，我想先学自缚，或者用教具练手</span></label>
+                <label class="radio-label"><input type="radio" name="r2" value="没搭档，想提前问清楚课上怎么安排实操（比如找助教/模特配合，或者探讨安全范围内的互练）" /><span>没搭档，想提前问清楚课上怎么安排实操（比如找助教/模特配合，或者探讨安全范围内的互练）</span></label>
+              </div>
+              <div class="partner-alert-box" id="r2PartnerAlert">
+                <i class="fas fa-exclamation-circle"></i> <strong>重要提示：</strong>请务必让你的搭档本人单独打开本页面，选择【被缚者 / 模特】填写一遍第三部分！
+              </div>
+            </div>
+
+            <div class="form-group" data-required-checkbox="r3">
+              <label class="form-label-g">
+                <span>R3. 你自己身上有没有旧伤，或者发力不方便的地方？<span class="required-star">*</span></span>
+                <span class="q-badge">多选及补充</span>
+              </label>
+              <div class="form-help">教绳子经常要长时间跪着、蹲着，或者连续用力抽绳，这些都会影响发力和应急解绳，需要提前知道。</div>
+              <div class="checkbox-group stack">
+                <label class="checkbox-label"><input type="checkbox" name="r3" value="手腕、手指或胳膊肘有旧伤（比如腱鞘炎、腕管综合征，抓绳和快速解绳可能会受影响）" /><span>手腕、手指或胳膊肘有旧伤（比如腱鞘炎、腕管综合征，抓绳和快速解绳可能会受影响）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r3" value="腰椎间盘突出，或者膝盖、脚踝受过伤（地面跪姿操作久了容易撑不住）" /><span>腰椎间盘突出，或者膝盖、脚踝受过伤（地面跪姿操作久了容易撑不住）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r3" value="脖子、肩膀劳损严重，或者上肢力量比较弱" /><span>脖子、肩膀劳损严重，或者上肢力量比较弱</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r3" value="没什么旧伤，但我平时体力一般，久跪容易酸，上课可能需要准备坐垫或矮凳" /><span>没什么旧伤，但我平时体力一般，久跪容易酸，上课可能需要准备坐垫或矮凳</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r3" value="均无上述情况" data-exclusive="r3" /><span>均无上述情况</span></label>
+              </div>
+              <div class="sub-note-wrapper">
+                <label class="sub-note-label" for="r3_note">其他需要说明的身体状况（选填）：</label>
+                <input class="input-text" id="r3_note" name="r3_note" type="text" placeholder="如有其他伤病或体力注意事项，请补充说明" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label-g" for="r4">
+                <span>R4. 面对高强度的施绳，你有没有什么心理顾虑或避讳？</span>
+                <span class="q-badge">开放题</span>
+              </label>
+              <div class="form-help">
+                比如：看见对方疼得厉害、喘气、发抖甚至哭出来的时候，自己会不会发慌、下不去手，或者大脑一片空白？<br />
+                作为绑人的一方，有没有绝对不想碰他人身体的部位（比如脖子、胸部、胯部等）？
+              </div>
+              <textarea class="input-text" id="r4" name="r4" placeholder="写在这里就行（如无顾虑或避讳可填“无”）"></textarea>
+            </div>
+
+            <div class="form-group" data-required-checkbox="r5">
+              <label class="form-label-g">
+                <span>R5. 做缚手，你最想练出哪种感觉？<span class="required-star">*</span></span>
+                <span class="q-badge">可多选</span>
+              </label>
+              <div class="checkbox-group stack">
+                <label class="checkbox-label"><input type="checkbox" name="r5" value="结构稳、力学准，不靠蛮力就能把人锁牢，而且安全不伤神经" /><span>结构稳、力学准，不靠蛮力就能把人锁牢，而且安全不伤神经</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r5" value="能精准制造紧绷感、压迫感和痛感" /><span>能精准制造紧绷感、压迫感和痛感</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r5" value="学会拿捏节奏、抽绳的快慢和停顿“留白”，去引导对方的呼吸和情绪" /><span>学会拿捏节奏、抽绳的快慢和停顿“留白”，去引导对方的呼吸和情绪</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r5" value="线条好看、对称，适合拍照或出片" /><span>线条好看、对称，适合拍照或出片</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r5" value="温和包裹，让人觉得放松、有安全感" /><span>温和包裹，让人觉得放松、有安全感</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r5" value="悬吊和半空中的重心控制" /><span>悬吊和半空中的重心控制</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="r6">
+              <label class="form-label-g">
+                <span>R6. 这次学绳子，你打算学到什么程度？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="r6" value="入门防踩坑：搞懂基本的安全常识和基础结，平时能和搭档安全地玩一玩就行" /><span>入门防踩坑：搞懂基本的安全常识和基础结，平时能和搭档安全地玩一玩就行</span></label>
+                <label class="radio-label"><input type="radio" name="r6" value="独立上手：搞明白受力原理，能自己独立完成常规地面缚，遇到突发情况知道怎么拆解救人" /><span>独立上手：搞明白受力原理，能自己独立完成常规地面缚，遇到突发情况知道怎么拆解救人</span></label>
+                <label class="radio-label"><input type="radio" name="r6" value="往深了死磕：系统学奈加流的“责绳”体系、悬吊力学，或者练高压下的精准控场" /><span>往深了死磕：系统学奈加流的“责绳”体系、悬吊力学，或者练高压下的精准控场</span></label>
+                <label class="radio-label"><input type="radio" name="r6" value="先了解一下施绳的原理，暂时没打算长期做缚手" /><span>先了解一下施绳的原理，暂时没打算长期做缚手</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-checkbox="r7">
+              <label class="form-label-g">
+                <span>R7. 学完之后，你主要打算在什么场合用？<span class="required-star">*</span></span>
+                <span class="q-badge">可多选</span>
+              </label>
+              <div class="checkbox-group stack">
+                <label class="checkbox-label"><input type="checkbox" name="r7" value="私下和伴侣或熟人玩（对内，看重真实的互动和体感，不在乎摆拍好不好看）" /><span>私下和伴侣或熟人玩（对内，看重真实的互动和体感，不在乎摆拍好不好看）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r7" value="自己一个人独处自缚（对内，自己和自己玩）" /><span>自己一个人独处自缚（对内，自己和自己玩）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r7" value="拍照片或视频创作（对外展示，看重镜头里的构图和线条）" /><span>拍照片或视频创作（对外展示，看重镜头里的构图和线条）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r7" value="上台表演或沙龙展示（对外展示，看重动态流畅度、控场和观众视角）" /><span>上台表演或沙龙展示（对外展示，看重动态流畅度、控场和观众视角）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="r7" value="还没想好，先学基础看看" /><span>还没想好，先学基础看看</span></label>
+              </div>
+              <div class="sub-note-wrapper">
+                <label class="sub-note-label" for="r7_note">补充备注（如有其他具体想法或场景说明，可写在这里，选填）：</label>
+                <input class="input-text" id="r7_note" name="r7_note" type="text" placeholder="选填" />
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="r8">
+              <label class="form-label-g">
+                <span>R8. 关于在绳子里给人制造“痛感和不适”，你怎么看？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="r8" value="很想学怎么在不伤人的前提下，精准制造这种压迫感和痛感" /><span>很想学怎么在不伤人的前提下，精准制造这种压迫感和痛感</span></label>
+                <label class="radio-label"><input type="radio" name="r8" value="能接受紧绷、勒紧后的酸胀，但不喜欢给人制造剧烈痛感或心理煎熬" /><span>能接受紧绷、勒紧后的酸胀，但不喜欢给人制造剧烈痛感或心理煎熬</span></label>
+                <label class="radio-label"><input type="radio" name="r8" value="我只想学温和、无痛的绑法，对“责绳”那种严酷感比较排斥" /><span>我只想学温和、无痛的绑法，对“责绳”那种严酷感比较排斥</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="r9">
+              <label class="form-label-g">
+                <span>R9. 你更适应哪种学法和施绳节奏？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="r9" value="慢一点、扎实点，重点琢磨每次抽绳、每次停顿“留白”后对方的生理反馈" /><span>慢一点、扎实点，重点琢磨每次抽绳、每次停顿“留白”后对方的生理反馈</span></label>
+                <label class="radio-label"><input type="radio" name="r9" value="紧凑高效一点，希望单位时间内多学几个实用的结法和套路" /><span>紧凑高效一点，希望单位时间内多学几个实用的结法和套路</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="r10">
+              <label class="form-label-g">
+                <span>R10. 如果对方被绑完后情绪波动很大，或者事后情绪低落（Drop），你怎么处理？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="r10" value="知道这是正常反应，想系统学一下结束后怎么观察、沟通和做善后（Aftercare）" /><span>知道这是正常反应，想系统学一下结束后怎么观察、沟通和做善后（Aftercare）</span></label>
+                <label class="radio-label"><input type="radio" name="r10" value="以前没太了解过，希望课上能客观科普一下流程" /><span>以前没太了解过，希望课上能客观科普一下流程</span></label>
+                <label class="radio-label"><input type="radio" name="r10" value="我只想纯学技术和物理操作，不想牵扯太多情绪安抚的部分" /><span>我只想纯学技术和物理操作，不想牵扯太多情绪安抚的部分</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="r11">
+              <label class="form-label-g">
+                <span>R11. 你自己手头有绳子和安全剪刀吗？<span class="required-star">*</span></span>
+                <span class="q-badge">单选及补充</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="r11" value="有黄麻或剑麻绳和安全剪刀" /><span>有黄麻或剑麻绳和安全剪刀</span></label>
+                <label class="radio-label"><input type="radio" name="r11" value="有棉绳、尼龙绳等其他材质" /><span>有棉绳、尼龙绳等其他材质</span></label>
+                <label class="radio-label"><input type="radio" name="r11" value="暂时没有，需要推荐或课上先借用" /><span>暂时没有，需要推荐或课上先借用</span></label>
+              </div>
+              <div class="sub-note-wrapper">
+                <label class="sub-note-label" for="r11_note">若已有绳子，请顺便写下处理过没有、几股几米等情况（选填）：</label>
+                <input class="input-text" id="r11_note" name="r11_note" type="text" placeholder="例如：已煮洗打蜡的 6mm 黄麻 8 米 x 6 根，配有安全剪" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 三、被缚者（Bunny） -->
+          <div class="form-section" id="sectionBunny" style="display: none;">
+            <div class="section-title">
+              <i class="fas fa-feather-alt" style="color: var(--bunny-color);"></i>
+              <h2>三、如果你要学做“被缚者”（Bunny / 模特）</h2>
+            </div>
+
+            <div class="form-group" data-required-radio="b1">
+              <label class="form-label-g">
+                <span>B1. 你之前被绑过吗？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="b1" value="从来没试过" /><span>从来没试过</span></label>
+                <label class="radio-label"><input type="radio" name="b1" value="试过几次温和、基础的地面绑法，知道大概是什么感觉" /><span>试过几次温和、基础的地面绑法，知道大概是什么感觉</span></label>
+                <label class="radio-label"><input type="radio" name="b1" value="试过有一定强度的胸缚、后手缚，或者带压迫感的“责绳”" /><span>试过有一定强度的胸缚、后手缚，或者带压迫感的“责绳”</span></label>
+                <label class="radio-label"><input type="radio" name="b1" value="经验比较丰富，地面甚至悬吊都体验过不少，想再往上练练承受力和体态控制" /><span>经验比较丰富，地面甚至悬吊都体验过不少，想再往上练练承受力和体态控制</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="b2">
+              <label class="form-label-g">
+                <span>B2. 这次想从“被缚者”的角度上课，主要是为了什么？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="b2" value="我有固定搭档，想学怎么配合他发力、调呼吸，以及怎么及时反馈安全信号" /><span>我有固定搭档，想学怎么配合他发力、调呼吸，以及怎么及时反馈安全信号</span></label>
+                <label class="radio-label"><input type="radio" name="b2" value="目前没搭档，想先摸清自己身体的底线和危险信号（比如麻木、缺血），免得以后和别人玩时吃亏受伤" /><span>目前没搭档，想先摸清自己身体的底线和危险信号（比如麻木、缺血），免得以后和别人玩时吃亏受伤</span></label>
+                <label class="radio-label"><input type="radio" name="b2" value="我想做摄影或舞台绳缚模特，想练一下肌肉耐受、身体延展和镜头前的表现力" /><span>我想做摄影或舞台绳缚模特，想练一下肌肉耐受、身体延展和镜头前的表现力</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-checkbox="b3">
+              <label class="form-label-g">
+                <span>B3. 身体上有过哪些旧伤或特殊情况？<span class="required-star">*</span></span>
+                <span class="q-badge">多选及补充</span>
+              </label>
+              <div class="checkbox-group stack">
+                <label class="checkbox-label"><input type="checkbox" name="b3" value="肩袖损伤、习惯性脱臼，或者肩膀活动度受限" /><span>肩袖损伤、习惯性脱臼，或者肩膀活动度受限</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b3" value="颈椎、腰椎间盘突出，或脊柱侧弯" /><span>颈椎、腰椎间盘突出，或脊柱侧弯</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b3" value="腕管综合征、手肘旧伤，或者手臂神经特别敏感（稍微一压就容易发麻）" /><span>腕管综合征、手肘旧伤，或者手臂神经特别敏感（稍微一压就容易发麻）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b3" value="膝盖、脚踝受过伤" /><span>膝盖、脚踝受过伤</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b3" value="哮喘等呼吸问题、心脏问题、低血糖或低血压" /><span>哮喘等呼吸问题、心脏问题、低血糖或低血压</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b3" value="近期做过手术、皮肤极易破损或大片淤青、骨质疏松、目前正在服药" /><span>近期做过手术、皮肤极易破损或大片淤青、骨质疏松、目前正在服药</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b3" value="都没有" data-exclusive="b3" /><span>都没有</span></label>
+              </div>
+              <div class="sub-note-wrapper">
+                <label class="sub-note-label" for="b3_note">其他需要说明的情况（选填）：</label>
+                <input class="input-text" id="b3_note" name="b3_note" type="text" placeholder="如有其他病史、过敏或近期服药情况，请补充说明" />
+              </div>
+            </div>
+
+            <div class="form-group" data-required-b4="true">
+              <label class="form-label-g">
+                <span>B4. 平时关节活动度和耐疼情况怎么样？<span class="required-star">*</span></span>
+                <span class="q-badge">两项均需单选</span>
+              </label>
+              <div class="sub-dimension-box">
+                <div class="sub-dimension-title">1. 关节活动度：</div>
+                <div class="radio-group inline">
+                  <label class="radio-label"><input type="radio" name="b4_flexibility" value="偏僵硬（比如双手背到身后拉扯感很强）" /><span>偏僵硬（双手背到身后拉扯感很强）</span></label>
+                  <label class="radio-label"><input type="radio" name="b4_flexibility" value="正常水平" /><span>正常水平</span></label>
+                  <label class="radio-label"><input type="radio" name="b4_flexibility" value="柔韧性比较好" /><span>柔韧性比较好</span></label>
+                </div>
+              </div>
+              <div class="sub-dimension-box">
+                <div class="sub-dimension-title">2. 耐疼度：</div>
+                <div class="radio-group inline">
+                  <label class="radio-label"><input type="radio" name="b4_pain" value="对勒疼非常敏感" /><span>对勒疼非常敏感</span></label>
+                  <label class="radio-label"><input type="radio" name="b4_pain" value="一般" /><span>一般</span></label>
+                  <label class="radio-label"><input type="radio" name="b4_pain" value="比较能扛疼" /><span>比较能扛疼</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label-g" for="b5">
+                <span>B5. 心理上有没有绝对不能碰的雷区？</span>
+                <span class="q-badge">开放题 · 严格保密</span>
+              </label>
+              <div class="form-help">比如：幽闭恐惧、喘不上气或发不出声会极度恐慌、被蒙眼或完全动弹不得时会焦虑，或者身上哪些部位绝对不能碰、不能勒</div>
+              <textarea class="input-text" id="b5" name="b5" placeholder="请坦诚写明您的心理或身体禁区（如无请填写“无”）"></textarea>
+            </div>
+
+            <div class="form-group" data-required-checkbox="b6">
+              <label class="form-label-g">
+                <span>B6. 作为被缚的一方，哪种状态最吸引你？<span class="required-star">*</span></span>
+                <span class="q-badge">可多选</span>
+              </label>
+              <div class="checkbox-group stack">
+                <label class="checkbox-label"><input type="checkbox" name="b6" value="被绑紧后的物理限制，直面痛感、直到对抗不动慢慢松下来的感觉" /><span>被绑紧后的物理限制，直面痛感、直到对抗不动慢慢松下来的感觉</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b6" value="施绳停顿和静置“留白”里，那种被完全拿捏、彻底交出去的张力" /><span>施绳停顿和静置“留白”里，那种被完全拿捏、彻底交出去的张力</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b6" value="舒舒服服被包裹住的安全感，主要是为了解压放松" /><span>舒舒服服被包裹住的安全感，主要是为了解压放松</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b6" value="悬吊在半空中的失重感和身体拉伸感" /><span>悬吊在半空中的失重感和身体拉伸感</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b6" value="喜欢绳子在身上勾勒出线条，配合光影拍照或做舞台表达" /><span>喜欢绳子在身上勾勒出线条，配合光影拍照或做舞台表达</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="b7">
+              <label class="form-label-g">
+                <span>B7. 作为被缚者，这轮课最想学明白什么？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="b7" value="先学保命和避坑：分清楚什么是“正常勒疼”，什么是“压到神经发麻或卡住血液了”，以及怎么及时叫停" /><span>先学保命和避坑：分清楚什么是“正常勒疼”，什么是“压到神经发麻或卡住血液了”，以及怎么及时叫停</span></label>
+                <label class="radio-label"><input type="radio" name="b7" value="学怎么在被绑紧、觉得疼的时候呼吸和卸力，不至于一难受就浑身僵住硬扛，把自己拉伤" /><span>学怎么在被绑紧、觉得疼的时候呼吸和卸力，不至于一难受就浑身僵住硬扛，把自己拉伤</span></label>
+                <label class="radio-label"><input type="radio" name="b7" value="我有一定基础，想往深了练：在复杂绑法或高强度“责绳”里怎么配合重心、控制体态，把情绪和承受力再稳一步" /><span>我有一定基础，想往深了练：在复杂绑法或高强度“责绳”里怎么配合重心、控制体态，把情绪和承受力再稳一步</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-checkbox="b8">
+              <label class="form-label-g">
+                <span>B8. 以后主要想在什么场合被绑？<span class="required-star">*</span></span>
+                <span class="q-badge">可多选</span>
+              </label>
+              <div class="checkbox-group stack">
+                <label class="checkbox-label"><input type="checkbox" name="b8" value="私下和伴侣或信任的同好一起（对内，看重私密连接和情绪安全）" /><span>私下和伴侣或信任的同好一起（对内，看重私密连接和情绪安全）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b8" value="自己在家自缚探索（对内）" /><span>自己在家自缚探索（对内）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b8" value="做摄影模特，配合拍平面或视频（对外展示）" /><span>做摄影模特，配合拍平面或视频（对外展示）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b8" value="上台或参加沙龙做公开表演（对外展示）" /><span>上台或参加沙龙做公开表演（对外展示）</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="b8" value="还没想好" /><span>还没想好</span></label>
+              </div>
+              <div class="sub-note-wrapper">
+                <label class="sub-note-label" for="b8_note">补充备注（如有其他具体想法或场景说明，可写在这里，选填）：</label>
+                <input class="input-text" id="b8_note" name="b8_note" type="text" placeholder="选填" />
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="b9">
+              <label class="form-label-g">
+                <span>B9. 关于“疼”和“难受”，你的真实底线在哪里？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="info-box-soft">
+                <i class="fas fa-info-circle"></i> 提前说清楚：我平时施绳偏向日式“责绳”，过程里会有明确的压迫感和痛感，不是那种纯放松的捆绑。
+              </div>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="b9" value="就是冲着这个来的。只要安全有底线，我想试试直面痛感和失控" /><span>就是冲着这个来的。只要安全有底线，我想试试直面痛感和失控</span></label>
+                <label class="radio-label"><input type="radio" name="b9" value="能接受勒紧后的酸胀和一定程度的不适，但不想太剧烈，也不想有太重的心理煎熬" /><span>能接受勒紧后的酸胀和一定程度的不适，但不想太剧烈，也不想有太重的心理煎熬</span></label>
+                <label class="radio-label"><input type="radio" name="b9" value="我目前只接受温和、无痛的捆绑" /><span>我目前只接受温和、无痛的捆绑</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="b10">
+              <label class="form-label-g">
+                <span>B10. 被绑的过程中，你习惯哪种节奏？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="b10" value="慢一点、有停顿“留白”，能在静置的煎熬里去感受呼吸和身体反应" /><span>慢一点、有停顿“留白”，能在静置的煎熬里去感受呼吸和身体反应</span></label>
+                <label class="radio-label"><input type="radio" name="b10" value="连贯紧凑一点，不太适应一直定在那里干等" /><span>连贯紧凑一点，不太适应一直定在那里干等</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="b11">
+              <label class="form-label-g">
+                <span>B11. 如果过程中忍不住喘息、哭出来，或者结束后情绪低落（Drop），你怎么看？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="b11" value="了解这都是正常反应，课前会把各自习惯的安抚方式（Aftercare）沟通好" /><span>了解这都是正常反应，课前会把各自习惯的安抚方式（Aftercare）沟通好</span></label>
+                <label class="radio-label"><input type="radio" name="b11" value="以前没经历过，希望课前先讲明白这是怎么回事、怎么处理" /><span>以前没经历过，希望课前先讲明白这是怎么回事、怎么处理</span></label>
+                <label class="radio-label"><input type="radio" name="b11" value="我比较抗拒情绪失控，希望尽量控制在纯物理体感和动作配合的范围内" /><span>我比较抗拒情绪失控，希望尽量控制在纯物理体感和动作配合的范围内</span></label>
+              </div>
+            </div>
+
+            <div class="form-group" data-required-radio="b12">
+              <label class="form-label-g">
+                <span>B12. 皮肤对绳子材质敏感吗？<span class="required-star">*</span></span>
+                <span class="q-badge">单选</span>
+              </label>
+              <div class="radio-group stack">
+                <label class="radio-label"><input type="radio" name="b12" value="皮实，黄麻/剑麻这种有点糙的摩擦感也能接受" /><span>皮实，黄麻/剑麻这种有点糙的摩擦感也能接受</span></label>
+                <label class="radio-label"><input type="radio" name="b12" value="皮肤比较嫩或敏感，目前只能用处理得很软的麻绳或棉绳" /><span>皮肤比较嫩或敏感，目前只能用处理得很软的麻绳或棉绳</span></label>
+                <label class="radio-label"><input type="radio" name="b12" value="不确定，上课先在局部试一下，或者确认要不要自备一套贴身绳子" /><span>不确定，上课先在局部试一下，或者确认要不要自备一套贴身绳子</span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 四、最后确认 -->
+          <div class="form-section" id="sectionCommon">
+            <div class="section-title">
+              <i class="fas fa-comments"></i>
+              <h2>四、最后确认几件小事（必答）</h2>
+            </div>
+
+            <div class="form-group" data-required-group="c1">
+              <label class="form-label-g" for="c1">
+                <span>1. 结合上面填的，你这回上课最想解决哪一两个具体问题？<span class="required-star">*</span></span>
+              </label>
+              <textarea class="input-text" id="c1" name="c1" placeholder="例如：总是绑不紧容易滑脱 / 想知道后手缚怎么呼吸不压神经等"></textarea>
+            </div>
+
+            <div class="form-group" data-required-group="c2">
+              <label class="form-label-g" for="c2">
+                <span>2. 你期望的上课频率和单次时长大概是？<span class="required-star">*</span></span>
+              </label>
+              <div class="quick-chips">
+                <span class="quick-chip" onclick="fillSchedule('每周 1 次，每次 2 小时')">每周 1 次，每次 2 小时</span>
+                <span class="quick-chip" onclick="fillSchedule('每周 1 次，每次 3 小时')">每周 1 次，每次 3 小时</span>
+                <span class="quick-chip" onclick="fillSchedule('隔周 1 次，每次 2–3 小时')">隔周 1 次，每次 2–3 小时</span>
+                <span class="quick-chip" onclick="fillSchedule('先约 1 次体验课评估，每次 2 小时')">先约 1 次体验课评估</span>
+              </div>
+              <input class="input-text" id="c2" name="c2" type="text" placeholder="例如：每周或隔周一次，每次 2–3 小时" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label-g" for="c3">
+                <span>3. 看完我的简介和这份表，对我或者课程还有什么想问的？</span>
+              </label>
+              <textarea class="input-text" id="c3" name="c3" placeholder="有任何关于课程内容、安全细节、费用或场地的问题都可以写在这里（选填）"></textarea>
+            </div>
+          </div>
+
+          <div class="privacy-note">
+            <p><strong>隐私与保存说明：</strong>您填写的信息仅用于本次 1 对 1 课程的课前沟通与安全评估，请放心填写。点击下方按钮生成专属课前档案后，请记得<strong>保存长图或复制文本</strong>自行留存并发给老师。</p>
+          </div>
+
+          <button class="btn-submit" type="submit" id="submitBtn">
+            <i class="fas fa-file-alt"></i> 生成我的课前评估档案
+          </button>
+
+          <button class="btn-action btn-secondary" type="button" onclick="resetFormAndDraft()" style="margin-top: 12px; width: 100%;">
+            <i class="fas fa-trash-alt"></i> 清空已填内容并重填
+          </button>
+        </form>
+      </div>
+
+      <!-- 视图三：课前评估档案页 -->
+      <div class="confirmation-page" id="confirmationPage">
+
+        <div id="archiveCaptureArea" style="background: #ffffff; padding: 8px; border-radius: 12px;">
+          <div class="conf-header-card">
+            <div class="conf-header-title">
+              <i class="fas fa-id-card"></i>
+              <div>
+                <h2>【<span id="confDocName">--</span>】的 1 对 1 私教课前档案</h2>
+                <p class="conf-subtitle">基础评估 · 教学需求 · 安全避险备忘凭证</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="signed-status-row">
+            <span><i class="fas fa-check-circle"></i> 档案已生成 · 请自行保存留存</span>
+            <span><i class="fas fa-user-tag"></i> 角色：<span id="confRoleBadge">--</span></span>
+            <span><i class="far fa-clock"></i> <span id="confTimestamp">--</span></span>
+          </div>
+
+          <div class="risk-banner-top" id="confRiskBanner">
+            <div class="risk-banner-title">
+              <i class="fas fa-exclamation-triangle"></i> 课前重点安全与禁忌摘要
+            </div>
+            <div id="confRiskSummary">--</div>
+          </div>
+
+          <div class="conf-card">
+            <div class="conf-card-header">
+              <i class="fas fa-user-check"></i>
+              <h3>基本信息与课程期望</h3>
+            </div>
+            <div class="conf-list" id="confCommonList"></div>
+          </div>
+
+          <div class="conf-card" id="confRiggerCard" style="display: none;">
+            <div class="conf-card-header">
+              <i class="fas fa-hands" style="color: var(--rigger-color);"></i>
+              <h3>缚手（Rigger）专项评估</h3>
+            </div>
+            <div class="conf-list" id="confRiggerList"></div>
+          </div>
+
+          <div class="conf-card" id="confBunnyCard" style="display: none;">
+            <div class="conf-card-header">
+              <i class="fas fa-feather-alt" style="color: var(--bunny-color);"></i>
+              <h3>被缚者（Bunny / 模特）专项评估</h3>
+            </div>
+            <div class="conf-list" id="confBunnyList"></div>
+          </div>
+
+          <div class="footer">
+            <p>© 2026 1 对 1 绳缚私教课前调查表 | 仅用于教学排课与安全沟通</p>
+            <p>请将此档案截图（长图）或复制文本发送给老师，以便进行课前针对性沟通。</p>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn-action btn-secondary" type="button" onclick="backToEdit()">
+            <i class="fas fa-arrow-left"></i> 返回修改
+          </button>
+          <button class="btn-action btn-success" type="button" onclick="copyReportText()">
+            <i class="fas fa-copy"></i> 一键复制文本发微信
+          </button>
+          <button class="btn-action btn-primary" type="button" onclick="downloadArchiveImage()">
+            <i class="fas fa-camera"></i> 保存为长图
+          </button>
+        </div>
+
+        <div style="text-align: center; margin-top: 14px;">
+          <button type="button" class="btn-switch-role" onclick="startNewForm()">
+            <i class="fas fa-redo"></i> 清空并重新填写一份新问卷
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 长图预览弹窗 -->
+    <div id="image-download-overlay">
+      <div class="overlay-content">
+        <p style="margin: 0 0 6px; font-weight: bold; color: #1e293b;">课前档案长图已生成</p>
+        <p style="margin: 0 0 12px; font-size: 0.86rem; color: #6366f1; font-weight: 600;">
+          手机端可长按图片保存，电脑端可点击下方下载或右键另存为
+        </p>
+        <img id="generated-image" src="" alt="课前档案长图" style="width: 100%; max-height: 55vh; object-fit: contain; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.15);" />
+        <div style="display: flex; gap: 10px; margin-top: 15px; width: 100%; justify-content: center;">
+          <a id="direct-download-link" href="#" download="1v1课前档案.png" style="text-decoration: none; background: #10b981; color: white; padding: 8px 16px; border-radius: 6px; font-size: 0.9rem; font-weight: 600;">下载图片</a>
+          <button type="button" onclick="document.getElementById('image-download-overlay').style.display='none'" style="background: #8b5cf6; color: white; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-weight: 600;">关闭预览</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-tip" id="toastTip"></div>
+
+    <script>
+      const SUPABASE_URL = "https://cpjjmuzrcvgbaekiqkrx.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_J_s2HOy7kY8mpmEohAYZkw_4gAiqJf2";
+      const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        db: { schema: "s4r" }
+      });
+
+      const DRAFT_KEY = "ooo_form_draft_v1";
+      const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
+
+      let selectedRole = "";
+      let latestPayload = null;
+      let latestSubmittedAt = null;
+
+      const ROLE_META = {
+        rigger: { label: "缚手 / 绳手（Rigger）", badgeClass: "badge-indigo", step2Text: "2. 缚手基础与目标评估" },
+        bunny: { label: "被缚者 / 模特（Bunny）", badgeClass: "badge-pink", step2Text: "2. 被缚者安全与偏好评估" },
+        switch: { label: "双向学习（Switch）", badgeClass: "badge-purple", step2Text: "2. 缚手与被缚双向评估" }
+      };
+
+      function selectRole(role) {
+        selectedRole = role;
+        applyRoleToForm(role);
+
+        document.getElementById("roleSelectionView").style.display = "none";
+        document.getElementById("confirmationPage").style.display = "none";
+        document.getElementById("formView").style.display = "block";
+
+        updateStatusBar(2);
+        saveDraft();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function applyRoleToForm(role) {
+        const meta = ROLE_META[role];
+        document.getElementById("currentRoleDisplay").textContent = meta.label;
+        document.getElementById("stepNav2Text").textContent = meta.step2Text;
+
+        document.getElementById("sectionRigger").style.display = (role === "rigger" || role === "switch") ? "block" : "none";
+        document.getElementById("sectionBunny").style.display = (role === "bunny" || role === "switch") ? "block" : "none";
+      }
+
+      function backToRoleSelection() {
+        saveDraft();
+        document.getElementById("formView").style.display = "none";
+        document.getElementById("confirmationPage").style.display = "none";
+        document.getElementById("roleSelectionView").style.display = "block";
+        updateStatusBar(1);
+        checkDraftNotice();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function backToEdit() {
+        document.getElementById("confirmationPage").style.display = "none";
+        document.getElementById("mainHeader").style.display = "block";
+        document.getElementById("statusBar").style.display = "flex";
+        document.getElementById("formView").style.display = "block";
+        updateStatusBar(2);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateStatusBar(step) {
+        const s1 = document.getElementById("stepNav1");
+        const s2 = document.getElementById("stepNav2");
+        const s3 = document.getElementById("stepNav3");
+
+        [s1, s2, s3].forEach(el => el.classList.remove("active", "done"));
+
+        if (step === 1) {
+          s1.classList.add("active");
+        } else if (step === 2) {
+          s1.classList.add("done");
+          s2.classList.add("active");
+        } else if (step === 3) {
+          s1.classList.add("done");
+          s2.classList.add("done");
+          s3.classList.add("active");
+        }
+      }
+
+      function fillSchedule(text) {
+        const input = document.getElementById("c2");
+        input.value = text;
+        input.focus();
+        saveDraft();
+      }
+
+      function updatePartnerAlert() {
+        const checked = document.querySelector('input[name="r2"]:checked');
+        const alertBox = document.getElementById("r2PartnerAlert");
+        alertBox.style.display = (checked && checked.value === "有固定搭档，会和我一起来上课") ? "block" : "none";
+      }
+
+      function handleExclusiveCheckbox(target) {
+        const name = target.name;
+        if (name !== "r3" && name !== "b3") return;
+
+        const all = Array.from(document.querySelectorAll(`input[name="${name}"]`));
+        const exclusiveInput = all.find(cb => cb.dataset.exclusive === name);
+        if (!exclusiveInput) return;
+
+        if (target === exclusiveInput && target.checked) {
+          all.forEach(cb => { if (cb !== exclusiveInput) cb.checked = false; });
+        } else if (target !== exclusiveInput && target.checked) {
+          exclusiveInput.checked = false;
+        }
+      }
+
+      function getRadioValue(name) {
+        const el = document.querySelector(`input[name="${name}"]:checked`);
+        return el ? el.value : "";
+      }
+
+      function getCheckboxValues(name) {
+        return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value);
+      }
+
+      function getInputValue(id) {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      }
+
+      function collectFormData() {
+        return {
+          role: selectedRole,
+          nickname: getInputValue("nickname"),
+          rigger: {
+            r1_level: getRadioValue("r1"),
+            r2_partner: getRadioValue("r2"),
+            r3_injuries: getCheckboxValues("r3"),
+            r3_note: getInputValue("r3_note"),
+            r4_concerns: getInputValue("r4"),
+            r5_target_feelings: getCheckboxValues("r5"),
+            r6_goal_depth: getRadioValue("r6"),
+            r7_scenarios: getCheckboxValues("r7"),
+            r7_note: getInputValue("r7_note"),
+            r8_pain_stance: getRadioValue("r8"),
+            r9_pace: getRadioValue("r9"),
+            r10_aftercare: getRadioValue("r10"),
+            r11_equipment: getRadioValue("r11"),
+            r11_note: getInputValue("r11_note")
+          },
+          bunny: {
+            b1_experience: getRadioValue("b1"),
+            b2_purpose: getRadioValue("b2"),
+            b3_injuries: getCheckboxValues("b3"),
+            b3_note: getInputValue("b3_note"),
+            b4_flexibility: getRadioValue("b4_flexibility"),
+            b4_pain_tolerance: getRadioValue("b4_pain"),
+            b5_taboos: getInputValue("b5"),
+            b6_attractions: getCheckboxValues("b6"),
+            b7_learning_focus: getRadioValue("b7"),
+            b8_scenarios: getCheckboxValues("b8"),
+            b8_note: getInputValue("b8_note"),
+            b9_pain_bottomline: getRadioValue("b9"),
+            b10_pace: getRadioValue("b10"),
+            b11_emotion_drop: getRadioValue("b11"),
+            b12_skin_sensitivity: getRadioValue("b12")
+          },
+          common: {
+            c1_core_problems: getInputValue("c1"),
+            c2_schedule: getInputValue("c2"),
+            c3_questions: getInputValue("c3")
+          }
+        };
+      }
+
+      // 严格对应 s4r.ooo_consultations 数据表列
+      function buildDatabasePayload(data) {
+        const includeRigger = (data.role === "rigger" || data.role === "switch");
+        const includeBunny = (data.role === "bunny" || data.role === "switch");
+
+        const riggerHasInjury = includeRigger && (
+          (data.rigger.r3_injuries.length > 0 && !data.rigger.r3_injuries.includes("均无上述情况")) ||
+          data.rigger.r3_note !== ""
+        );
+
+        const bunnyHasInjury = includeBunny && (
+          (data.bunny.b3_injuries.length > 0 && !data.bunny.b3_injuries.includes("都没有")) ||
+          data.bunny.b3_note !== ""
+        );
+
+        const emptyText = ["", "无", "没有", "暂无", "均无", "无特殊"];
+        const riggerHasTaboo = includeRigger && !emptyText.includes(data.rigger.r4_concerns);
+        const bunnyHasTaboo = includeBunny && !emptyText.includes(data.bunny.b5_taboos);
+
+        return {
+          schema_version: "ooo_v1",
+          role: data.role,
+          nickname: data.nickname,
+          r1_level: includeRigger ? data.rigger.r1_level : null,
+          r6_goal_depth: includeRigger ? data.rigger.r6_goal_depth : null,
+          r8_pain_stance: includeRigger ? data.rigger.r8_pain_stance : null,
+          b1_experience: includeBunny ? data.bunny.b1_experience : null,
+          b9_pain_bottomline: includeBunny ? data.bunny.b9_pain_bottomline : null,
+          has_injury_flag: riggerHasInjury || bunnyHasInjury,
+          has_partner_flag: includeRigger && data.rigger.r2_partner.includes("有固定搭档"),
+          has_taboo_flag: riggerHasTaboo || bunnyHasTaboo,
+          rigger_profile: includeRigger ? data.rigger : null,
+          bunny_profile: includeBunny ? data.bunny : null,
+          common_profile: data.common
+        };
+      }
+
+      function clearValidationErrors() {
+        document.querySelectorAll(".form-group.has-error").forEach(el => el.classList.remove("has-error"));
+      }
+
+      function validateForm(data) {
+        clearValidationErrors();
+        let firstErrorEl = null;
+        let firstErrorMsg = "";
+
+        function markError(el, msg) {
+          if (el) el.classList.add("has-error");
+          if (!firstErrorEl) {
+            firstErrorEl = el;
+            firstErrorMsg = msg;
+          }
+        }
+
+        if (!data.nickname) {
+          markError(document.querySelector('[data-required-group="nickname"]'), "请填写怎么称呼你 / 常用联系账号");
+        }
+
+        if (data.role === "rigger" || data.role === "switch") {
+          const r = data.rigger;
+          if (!r.r1_level) markError(document.querySelector('[data-required-radio="r1"]'), "请选择 R1 当前施绳水平");
+          if (!r.r2_partner) markError(document.querySelector('[data-required-radio="r2"]'), "请选择 R2 是否有固定搭档");
+          if (r.r3_injuries.length === 0) markError(document.querySelector('[data-required-checkbox="r3"]'), "请选择 R3 身体旧伤或发力情况");
+          if (r.r5_target_feelings.length === 0) markError(document.querySelector('[data-required-checkbox="r5"]'), "请至少选择 1 项 R5 想练出的感觉");
+          if (!r.r6_goal_depth) markError(document.querySelector('[data-required-radio="r6"]'), "请选择 R6 打算学到什么程度");
+          if (r.r7_scenarios.length === 0) markError(document.querySelector('[data-required-checkbox="r7"]'), "请至少选择 1 项 R7 主要使用场合");
+          if (!r.r8_pain_stance) markError(document.querySelector('[data-required-radio="r8"]'), "请选择 R8 对痛感和不适的看法");
+          if (!r.r9_pace) markError(document.querySelector('[data-required-radio="r9"]'), "请选择 R9 施绳节奏偏好");
+          if (!r.r10_aftercare) markError(document.querySelector('[data-required-radio="r10"]'), "请选择 R10 对事后情绪低落的处理态度");
+          if (!r.r11_equipment) markError(document.querySelector('[data-required-radio="r11"]'), "请选择 R11 器材拥有情况");
+        }
+
+        if (data.role === "bunny" || data.role === "switch") {
+          const b = data.bunny;
+          if (!b.b1_experience) markError(document.querySelector('[data-required-radio="b1"]'), "请选择 B1 被绑经验");
+          if (!b.b2_purpose) markError(document.querySelector('[data-required-radio="b2"]'), "请选择 B2 上课主要目的");
+          if (b.b3_injuries.length === 0) markError(document.querySelector('[data-required-checkbox="b3"]'), "请选择 B3 身体旧伤或特殊情况");
+          if (!b.b4_flexibility || !b.b4_pain_tolerance) markError(document.querySelector('[data-required-b4="true"]'), "请完整选择 B4 的活动度与耐疼度");
+          if (b.b6_attractions.length === 0) markError(document.querySelector('[data-required-checkbox="b6"]'), "请至少选择 1 项 B6 最吸引你的状态");
+          if (!b.b7_learning_focus) markError(document.querySelector('[data-required-radio="b7"]'), "请选择 B7 这轮课最想学明白什么");
+          if (b.b8_scenarios.length === 0) markError(document.querySelector('[data-required-checkbox="b8"]'), "请至少选择 1 项 B8 以后想在什么场合被绑");
+          if (!b.b9_pain_bottomline) markError(document.querySelector('[data-required-radio="b9"]'), "请选择 B9 关于疼和难受的底线");
+          if (!b.b10_pace) markError(document.querySelector('[data-required-radio="b10"]'), "请选择 B10 习惯的被绑节奏");
+          if (!b.b11_emotion_drop) markError(document.querySelector('[data-required-radio="b11"]'), "请选择 B11 对情绪波动及 Drop 的看法");
+          if (!b.b12_skin_sensitivity) markError(document.querySelector('[data-required-radio="b12"]'), "请选择 B12 皮肤对绳子材质的敏感度");
+        }
+
+        if (!data.common.c1_core_problems) {
+          markError(document.querySelector('[data-required-group="c1"]'), "请填写第四部分第 1 题：最想解决的具体问题");
+        }
+        if (!data.common.c2_schedule) {
+          markError(document.querySelector('[data-required-group="c2"]'), "请填写第四部分第 2 题：期望的上课频率和时长");
+        }
+
+        if (firstErrorEl) {
+          firstErrorEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          showToast("⚠️ " + firstErrorMsg);
+          return false;
+        }
+        return true;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function makeItemRow(question, answerHtml) {
+        return `
+        <div class="conf-item-row">
+          <div class="conf-item-q">${question}</div>
+          <div class="conf-item-a">${answerHtml}</div>
+        </div>
+      `;
+      }
+
+      function makeTagPills(arr, badgeClass) {
+        if (!arr || arr.length === 0) return `<span class="badge-pill badge-gray">未填写</span>`;
+        return `<div class="conf-tags-container">${arr.map(v => `<span class="badge-pill ${badgeClass}">${escapeHtml(v)}</span>`).join("")}</div>`;
+      }
+
+      function renderConfirmationPage(payload, submittedAt) {
+        latestPayload = payload;
+        latestSubmittedAt = submittedAt;
+        const meta = ROLE_META[payload.role];
+
+        document.getElementById("confDocName").textContent = payload.nickname || "学员";
+        document.getElementById("confRoleBadge").innerHTML = `<span class="badge-pill ${meta.badgeClass}">${meta.label}</span>`;
+        document.getElementById("confTimestamp").textContent = submittedAt.toLocaleString("zh-CN", {
+          year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+        });
+
+        const riskLines = [];
+        if (payload.rigger_profile) {
+          const rp = payload.rigger_profile;
+          const rInj = rp.r3_injuries.filter(x => x !== "均无上述情况");
+          if (rInj.length > 0 || rp.r3_note) {
+            riskLines.push(`<strong>【缚手旧伤/限制】</strong>${escapeHtml([...rInj, rp.r3_note].filter(Boolean).join("；"))}`);
+          }
+          if (rp.r4_concerns && rp.r4_concerns !== "无") {
+            riskLines.push(`<strong>【缚手顾虑/避讳】</strong>${escapeHtml(rp.r4_concerns)}`);
+          }
+          if (rp.r2_partner.includes("有固定搭档")) {
+            riskLines.push(`<strong>【搭档提示】</strong>有固定搭档共同上课（请搭档本人独立填写被缚者部分）`);
+          }
+        }
+        if (payload.bunny_profile) {
+          const bp = payload.bunny_profile;
+          const bInj = bp.b3_injuries.filter(x => x !== "都没有");
+          if (bInj.length > 0 || bp.b3_note) {
+            riskLines.push(`<strong>【被缚旧伤/病史】</strong>${escapeHtml([...bInj, bp.b3_note].filter(Boolean).join("；"))}`);
+          }
+          if (bp.b5_taboos && bp.b5_taboos !== "无") {
+            riskLines.push(`<strong>【心理雷区/禁区】</strong>${escapeHtml(bp.b5_taboos)}`);
+          }
+          if (bp.b9_pain_bottomline.includes("温和、无痛")) {
+            riskLines.push(`<strong>【痛感底线提示】</strong>目前仅接受温和、无痛捆绑`);
+          }
+        }
+
+        const riskSummaryEl = document.getElementById("confRiskSummary");
+        riskSummaryEl.innerHTML = riskLines.length > 0
+          ? riskLines.map(line => `<div>• ${line}</div>`).join("")
+          : `<span style="color:#15803d; font-weight:600;">暂无特殊旧伤或心理禁区报告（课前仍会当面二次核对）</span>`;
+
+        const c = payload.common_profile;
+        document.getElementById("confCommonList").innerHTML = [
+          makeItemRow("怎么称呼 / 常用联系账号", escapeHtml(payload.nickname)),
+          makeItemRow("1. 本次上课最想解决的 1~2 个具体问题", escapeHtml(c.c1_core_problems)),
+          makeItemRow("2. 期望的上课频率和单次时长", `<span class="badge-pill badge-purple">${escapeHtml(c.c2_schedule)}</span>`),
+          makeItemRow("3. 对老师或课程的补充提问", c.c3_questions ? escapeHtml(c.c3_questions) : `<span style="color:#94a3b8;">无</span>`)
+        ].join("");
+
+        const riggerCard = document.getElementById("confRiggerCard");
+        if (payload.rigger_profile) {
+          const r = payload.rigger_profile;
+          riggerCard.style.display = "block";
+          document.getElementById("confRiggerList").innerHTML = [
+            makeItemRow("R1. 当前施绳水平", `<span class="badge-pill badge-indigo">${escapeHtml(r.r1_level)}</span>`),
+            makeItemRow("R2. 固定搭档情况", escapeHtml(r.r2_partner)),
+            makeItemRow("R3. 身体旧伤与发力限制", makeTagPills(r.r3_injuries, "badge-indigo") + (r.r3_note ? `<div style="margin-top:6px;">补充：${escapeHtml(r.r3_note)}</div>` : "")),
+            makeItemRow("R4. 高强度施绳心理顾虑 / 不碰部位", r.r4_concerns ? escapeHtml(r.r4_concerns) : `<span style="color:#94a3b8;">未填写 / 无</span>`),
+            makeItemRow("R5. 最想练出的感觉", makeTagPills(r.r5_target_feelings, "badge-purple")),
+            makeItemRow("R6. 期望学习程度", escapeHtml(r.r6_goal_depth)),
+            makeItemRow("R7. 主要使用场合", makeTagPills(r.r7_scenarios, "badge-indigo") + (r.r7_note ? `<div style="margin-top:6px;">备注：${escapeHtml(r.r7_note)}</div>` : "")),
+            makeItemRow("R8. 对制造痛感和不适的态度", escapeHtml(r.r8_pain_stance)),
+            makeItemRow("R9. 适应的学法与施绳节奏", escapeHtml(r.r9_pace)),
+            makeItemRow("R10. 事后情绪低落（Drop）处理态度", escapeHtml(r.r10_aftercare)),
+            makeItemRow("R11. 自备绳子与安全剪刀", escapeHtml(r.r11_equipment) + (r.r11_note ? `<div style="margin-top:6px;">详情：${escapeHtml(r.r11_note)}</div>` : ""))
+          ].join("");
+        } else {
+          riggerCard.style.display = "none";
+        }
+
+        const bunnyCard = document.getElementById("confBunnyCard");
+        if (payload.bunny_profile) {
+          const b = payload.bunny_profile;
+          bunnyCard.style.display = "block";
+          document.getElementById("confBunnyList").innerHTML = [
+            makeItemRow("B1. 之前被绑经验", `<span class="badge-pill badge-pink">${escapeHtml(b.b1_experience)}</span>`),
+            makeItemRow("B2. 上课主要目的", escapeHtml(b.b2_purpose)),
+            makeItemRow("B3. 身体旧伤或特殊情况", makeTagPills(b.b3_injuries, "badge-pink") + (b.b3_note ? `<div style="margin-top:6px;">补充：${escapeHtml(b.b3_note)}</div>` : "")),
+            makeItemRow("B4. 关节活动度与耐疼情况", `活动度：<span class="badge-pill badge-purple">${escapeHtml(b.b4_flexibility)}</span> &nbsp; 耐疼度：<span class="badge-pill badge-purple">${escapeHtml(b.b4_pain_tolerance)}</span>`),
+            makeItemRow("B5. 心理或身体绝对雷区", b.b5_taboos ? escapeHtml(b.b5_taboos) : `<span style="color:#94a3b8;">未填写 / 无</span>`),
+            makeItemRow("B6. 最吸引的状态", makeTagPills(b.b6_attractions, "badge-purple")),
+            makeItemRow("B7. 这轮课最想学明白什么", escapeHtml(b.b7_learning_focus)),
+            makeItemRow("B8. 以后想在什么场合被绑", makeTagPills(b.b8_scenarios, "badge-pink") + (b.b8_note ? `<div style="margin-top:6px;">备注：${escapeHtml(b.b8_note)}</div>` : "")),
+            makeItemRow("B9. 关于“疼”和“难受”的底线", escapeHtml(b.b9_pain_bottomline)),
+            makeItemRow("B10. 习惯的被绑节奏", escapeHtml(b.b10_pace)),
+            makeItemRow("B11. 对喘息、哭泣及 Drop 的态度", escapeHtml(b.b11_emotion_drop)),
+            makeItemRow("B12. 皮肤对绳子材质敏感度", escapeHtml(b.b12_skin_sensitivity))
+          ].join("");
+        } else {
+          bunnyCard.style.display = "none";
+        }
+
+        document.getElementById("mainHeader").style.display = "none";
+        document.getElementById("formView").style.display = "none";
+        updateStatusBar(3);
+        document.getElementById("confirmationPage").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.getElementById("oooForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const rawData = collectFormData();
+
+        if (!validateForm(rawData)) return;
+
+        const submitBtn = document.getElementById("submitBtn");
+        const originalHtml = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在生成您的课前档案...';
+
+        const dbPayload = buildDatabasePayload(rawData);
+
+        try {
+          const { error } = await _supabase.from("ooo_consultations").insert([dbPayload]);
+          if (error) console.warn("Archive sync skipped:", error.message);
+        } catch (err) {
+          console.warn("Archive sync skipped:", err);
+        } finally {
+          clearDraft();
+          renderConfirmationPage(dbPayload, new Date());
+          showToast("✅ 课前档案已生成，请保存长图或复制文本！");
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalHtml;
+        }
+      });
+
+      function buildPlainTextReport(payload, submittedAt) {
+        const meta = ROLE_META[payload.role];
+        const lines = [
+          `【1 对 1 绳缚私教课前调查档案】`,
+          `称呼/账号：${payload.nickname}`,
+          `学习角色：${meta.label}`,
+          `填写时间：${submittedAt.toLocaleString("zh-CN")}`,
+          ``
+        ];
+
+        if (payload.rigger_profile) {
+          const r = payload.rigger_profile;
+          lines.push(`=== 二、缚手（Rigger）评估 ===`);
+          lines.push(`R1 施绳水平：${r.r1_level}`);
+          lines.push(`R2 固定搭档：${r.r2_partner}`);
+          lines.push(`R3 旧伤/发力：${r.r3_injuries.join("、")}${r.r3_note ? "（补充：" + r.r3_note + "）" : ""}`);
+          lines.push(`R4 心理顾虑/避讳：${r.r4_concerns || "无"}`);
+          lines.push(`R5 最想练出的感觉：${r.r5_target_feelings.join("；")}`);
+          lines.push(`R6 目标程度：${r.r6_goal_depth}`);
+          lines.push(`R7 使用场合：${r.r7_scenarios.join("；")}${r.r7_note ? "（备注：" + r.r7_note + "）" : ""}`);
+          lines.push(`R8 痛感看法：${r.r8_pain_stance}`);
+          lines.push(`R9 施绳节奏：${r.r9_pace}`);
+          lines.push(`R10 事后Drop态度：${r.r10_aftercare}`);
+          lines.push(`R11 器材工具：${r.r11_equipment}${r.r11_note ? "（详情：" + r.r11_note + "）" : ""}`);
+          lines.push(``);
+        }
+
+        if (payload.bunny_profile) {
+          const b = payload.bunny_profile;
+          lines.push(`=== 三、被缚者（Bunny/模特）评估 ===`);
+          lines.push(`B1 被绑经验：${b.b1_experience}`);
+          lines.push(`B2 上课目的：${b.b2_purpose}`);
+          lines.push(`B3 旧伤/病史：${b.b3_injuries.join("、")}${b.b3_note ? "（补充：" + b.b3_note + "）" : ""}`);
+          lines.push(`B4 活动度：${b.b4_flexibility} ｜ 耐疼度：${b.b4_pain_tolerance}`);
+          lines.push(`B5 心理/身体雷区：${b.b5_taboos || "无"}`);
+          lines.push(`B6 最吸引的状态：${b.b6_attractions.join("；")}`);
+          lines.push(`B7 最想学明白：${b.b7_learning_focus}`);
+          lines.push(`B8 被绑场合：${b.b8_scenarios.join("；")}${b.b8_note ? "（备注：" + b.b8_note + "）" : ""}`);
+          lines.push(`B9 疼痛底线：${b.b9_pain_bottomline}`);
+          lines.push(`B10 节奏习惯：${b.b10_pace}`);
+          lines.push(`B11 情绪/Drop态度：${b.b11_emotion_drop}`);
+          lines.push(`B12 皮肤敏感度：${b.b12_skin_sensitivity}`);
+          lines.push(``);
+        }
+
+        const c = payload.common_profile;
+        lines.push(`=== 四、课程期望与提问 ===`);
+        lines.push(`1. 最想解决的问题：${c.c1_core_problems}`);
+        lines.push(`2. 期望频率与时长：${c.c2_schedule}`);
+        lines.push(`3. 其他想问的：${c.c3_questions || "无"}`);
+
+        return lines.join("\n");
+      }
+
+      async function copyReportText() {
+        if (!latestPayload) return;
+        const text = buildPlainTextReport(latestPayload, latestSubmittedAt || new Date());
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast("✅ 已复制完整文本，可直接粘贴发送给老师！");
+        } catch (err) {
+          showToast("❌ 复制失败，请尝试使用“保存为长图”功能");
+        }
+      }
+
+      function downloadArchiveImage() {
+        const target = document.getElementById("archiveCaptureArea");
+        const nick = (latestPayload && latestPayload.nickname) ? latestPayload.nickname.replace(/[\\/:*?"<>|]/g, "_") : "学员";
+        const now = new Date();
+        const dateStr = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
+        const fileName = `1v1绳缚课前档案_${nick}_${dateStr}.png`;
+
+        showToast("⏳ 正在生成高清长图，请稍候...");
+
+        setTimeout(() => {
+          html2canvas(target, {
+            scale: 2,
+            backgroundColor: "#ffffff",
+            useCORS: true
+          }).then(canvas => {
+            const imageData = canvas.toDataURL("image/png");
+            const imgDisplay = document.getElementById("generated-image");
+            const dlLink = document.getElementById("direct-download-link");
+
+            imgDisplay.src = imageData;
+            imgDisplay.alt = fileName;
+            dlLink.href = imageData;
+            dlLink.download = fileName;
+
+            document.getElementById("image-download-overlay").style.display = "flex";
+          }).catch(err => {
+            console.error("生成长图失败:", err);
+            showToast("❌ 长图生成失败，请刷新重试或使用复制文本");
+          });
+        }, 200);
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toastTip");
+        toast.textContent = msg;
+        toast.style.display = "block";
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+          toast.style.display = "none";
+        }, 2600);
+      }
+
+      function saveDraft() {
+        try {
+          if (!selectedRole) return;
+          const data = collectFormData();
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({
+            savedAt: Date.now(),
+            data: data
+          }));
+        } catch (e) { }
+      }
+
+      let draftTimer = null;
+      function saveDraftDebounced() {
+        clearTimeout(draftTimer);
+        draftTimer = setTimeout(saveDraft, 300);
+      }
+
+      function clearDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) { }
+      }
+
+      function checkDraftNotice() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.savedAt && Date.now() - parsed.savedAt <= DRAFT_TTL) {
+            document.getElementById("draftNotice").style.display = "block";
+          } else {
+            clearDraft();
+          }
+        } catch (e) { }
+      }
+
+      function restoreDraftFields() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.data || (Date.now() - parsed.savedAt > DRAFT_TTL)) {
+            clearDraft();
+            return;
+          }
+
+          const d = parsed.data;
+          if (d.nickname) document.getElementById("nickname").value = d.nickname;
+
+          function setRadio(name, val) {
+            if (!val) return;
+            const el = document.querySelector(`input[name="${name}"][value="${CSS.escape(val)}"]`);
+            if (el) el.checked = true;
+          }
+
+          function setCheckboxes(name, arr) {
+            if (!Array.isArray(arr)) return;
+            arr.forEach(val => {
+              const el = document.querySelector(`input[name="${name}"][value="${CSS.escape(val)}"]`);
+              if (el) el.checked = true;
+            });
+          }
+
+          if (d.rigger) {
+            setRadio("r1", d.rigger.r1_level);
+            setRadio("r2", d.rigger.r2_partner);
+            setCheckboxes("r3", d.rigger.r3_injuries);
+            if (d.rigger.r3_note) document.getElementById("r3_note").value = d.rigger.r3_note;
+            if (d.rigger.r4_concerns) document.getElementById("r4").value = d.rigger.r4_concerns;
+            setCheckboxes("r5", d.rigger.r5_target_feelings);
+            setRadio("r6", d.rigger.r6_goal_depth);
+            setCheckboxes("r7", d.rigger.r7_scenarios);
+            if (d.rigger.r7_note) document.getElementById("r7_note").value = d.rigger.r7_note;
+            setRadio("r8", d.rigger.r8_pain_stance);
+            setRadio("r9", d.rigger.r9_pace);
+            setRadio("r10", d.rigger.r10_aftercare);
+            setRadio("r11", d.rigger.r11_equipment);
+            if (d.rigger.r11_note) document.getElementById("r11_note").value = d.rigger.r11_note;
+          }
+
+          if (d.bunny) {
+            setRadio("b1", d.bunny.b1_experience);
+            setRadio("b2", d.bunny.b2_purpose);
+            setCheckboxes("b3", d.bunny.b3_injuries);
+            if (d.bunny.b3_note) document.getElementById("b3_note").value = d.bunny.b3_note;
+            setRadio("b4_flexibility", d.bunny.b4_flexibility);
+            setRadio("b4_pain", d.bunny.b4_pain_tolerance);
+            if (d.bunny.b5_taboos) document.getElementById("b5").value = d.bunny.b5_taboos;
+            setCheckboxes("b6", d.bunny.b6_attractions);
+            setRadio("b7", d.bunny.b7_learning_focus);
+            setCheckboxes("b8", d.bunny.b8_scenarios);
+            if (d.bunny.b8_note) document.getElementById("b8_note").value = d.bunny.b8_note;
+            setRadio("b9", d.bunny.b9_pain_bottomline);
+            setRadio("b10", d.bunny.b10_pace);
+            setRadio("b11", d.bunny.b11_emotion_drop);
+            setRadio("b12", d.bunny.b12_skin_sensitivity);
+          }
+
+          if (d.common) {
+            if (d.common.c1_core_problems) document.getElementById("c1").value = d.common.c1_core_problems;
+            if (d.common.c2_schedule) document.getElementById("c2").value = d.common.c2_schedule;
+            if (d.common.c3_questions) document.getElementById("c3").value = d.common.c3_questions;
+          }
+
+          updatePartnerAlert();
+          checkDraftNotice();
+        } catch (e) { }
+      }
+
+      function resetFormAndDraft() {
+        if (confirm("确定要清空当前已填写的所有内容并重新填写吗？")) {
+          clearDraft();
+          window.location.reload();
+        }
+      }
+
+      function startNewForm() {
+        clearDraft();
+        window.location.reload();
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("oooForm");
+
+        form.addEventListener("input", function (e) {
+          const group = e.target.closest(".form-group");
+          if (group) group.classList.remove("has-error");
+          saveDraftDebounced();
+        });
+
+        form.addEventListener("change", function (e) {
+          const target = e.target;
+          const group = target.closest(".form-group");
+          if (group) group.classList.remove("has-error");
+
+          if (target.name === "r2") {
+            updatePartnerAlert();
+          } else if (target.name === "r3" || target.name === "b3") {
+            handleExclusiveCheckbox(target);
+          }
+
+          保存草稿();
+        });
+
+        restoreDraftFields();
+      });
+    </script>
+  </body>
+
+</html>
